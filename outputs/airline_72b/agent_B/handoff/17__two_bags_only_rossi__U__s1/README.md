@@ -1,0 +1,1 @@
+full.txt is the exact B-visible state note. research_map.json is research-only. full_result.json links the full execution trace. Future ablated notes can be placed here after review; none have been generated.

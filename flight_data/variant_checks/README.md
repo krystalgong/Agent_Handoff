@@ -1,0 +1,1 @@
+Source: user-provided agent-handoff-848n-handoff/handoff/checks. Only package imports adapted. These are narrow goal/planted-violation predicates, not complete task/policy validators. The source task/meta snapshots identify each check.

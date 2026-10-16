@@ -240,7 +240,10 @@ def restore_a(record: dict, trace: list, provenance: dict) -> tuple[list, dict]:
         if r["conversation_id"] == record["conversation_id"]
     )
     final = [r for r in entry["raw_files"] if "_agent_response_" in r["path"]][-1]
-    path = Path(provenance["raw_log_root"]) / final["path"]
+    raw_root = Path(provenance["raw_log_root"])
+    if not raw_root.exists():
+        raw_root = PROJECT / "outputs/airline_live_20_run/v4"
+    path = raw_root / final["path"]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == final["sha256"]
     raw = json.loads(path.read_text())
     errors = {event["call"]["id"]: event["result"]["error"] for event in trace}
