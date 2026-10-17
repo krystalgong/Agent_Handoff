@@ -1,1 +1,0 @@
-The first monolithic extraction hit its token cap before any annotation or A/B result was accepted. Replaced by per-customer-message extraction and required-key semantic reconciliation. Original failed model response remains under agent_B/research/model_calls/annotations. No outcome-based filtering or selection.

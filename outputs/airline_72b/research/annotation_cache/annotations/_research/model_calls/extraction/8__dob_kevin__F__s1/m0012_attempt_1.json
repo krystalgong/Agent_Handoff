@@ -1,0 +1,111 @@
+{
+  "request": {
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Extract atomic information ONLY from the single customer message below. Return short EXACT contiguous source substrings, each covering one independently removable identity/fact, action request, condition, preference or scoped consent. Capture every name, date of birth, account/reservation ID, payment choice, negative rule, budget and yes/no decision. Split independently meaningful parts of a sentence but preserve negation and conditions. Do not repeat the same quote. Skip greetings and thanks. Do not extract from assistant context or the catalog. fact_id may point to the provided catalog ONLY for the SAME EXISTING fact asserted by the quote. A desired change, preference, rule, budget or consent is not an existing fact: use null. asserted_value must be the literal customer value, not the DB value if they disagree. No prose or rationale outside this schema."
+      },
+      {
+        "role": "user",
+        "content": "{\"customer_message\": {\"id\": \"m0012\", \"source_idx\": 11, \"role\": \"user\", \"content\": \"That sounds perfect. Please proceed with booking the flight for both of us. I'd like to confirm that Kevin Smith's date of birth is 2001-04-12. We both prefer aisle and a middle seat together. Thank you!\"}, \"assistant_context\": {\"id\": \"m0011\", \"source_idx\": 10, \"role\": \"assistant\", \"content\": \"I found the flight you took on May 10th, HAT271, and it is available on May 26th. The flight departs from ORD at 19:00 and arrives in PHL at 21:00. The price for an economy seat is $174.\\n\\nSince you mentioned that you want to book the same flight for yourself and Kevin Smith, and you prefer aisle and middle seats together, I will check the availability of those seats.\\n\\nWould you like to proceed with booking this flight for both of you, or do you need any further information?\"}, \"matching_existing_facts\": [{\"fact_id\": \"user.saved_passengers.2\", \"value\": \"Kevin Smith\"}, {\"fact_id\": \"user.saved_passengers.2.first_name\", \"value\": \"Kevin\"}, {\"fact_id\": \"user.saved_passengers.2.last_name\", \"value\": \"Smith\"}, {\"fact_id\": \"user.saved_passengers.2.dob\", \"value\": \"2001-04-12\"}, {\"fact_id\": \"fact_0fcf1d67346dc3dd\", \"value\": \"2001-04-12\"}, {\"fact_id\": \"fact_11cdf073b1295a78\", \"value\": \"Kevin\"}, {\"fact_id\": \"fact_aee0c4d3246d0bfc\", \"value\": \"Smith\"}]}"
+      }
+    ],
+    "temperature": 0,
+    "seed": 12,
+    "max_tokens": 3000,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "research_annotation",
+        "schema": {
+          "$defs": {
+            "QuoteAtom": {
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "title": "Quote",
+                  "type": "string"
+                },
+                "fact_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Fact Id"
+                },
+                "asserted_value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Asserted Value"
+                }
+              },
+              "required": [
+                "quote",
+                "fact_id",
+                "asserted_value"
+              ],
+              "title": "QuoteAtom",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/QuoteAtom"
+              },
+              "maxItems": 24,
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "MessageAtoms",
+          "type": "object"
+        },
+        "strict": true
+      }
+    }
+  },
+  "response": {
+    "id": "chatcmpl-44402c953a2641cbb89ed12e07343646",
+    "object": "chat.completion",
+    "created": 1792209677,
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": null,
+          "content": "{\"items\": [{\"quote\": \"Please proceed with booking the flight for both of us.\", \"fact_id\": null, \"asserted_value\": null}, {\"quote\": \"Kevin Smith's date of birth is 2001-04-12\", \"fact_id\": \"user.saved_passengers.2.dob\", \"asserted_value\": \"2001-04-12\"}, {\"quote\": \"We both prefer aisle and a middle seat together\", \"fact_id\": null, \"asserted_value\": null}]}",
+          "tool_calls": []
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 613,
+      "total_tokens": 727,
+      "completion_tokens": 114,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "wall_seconds": 20.903369919862598
+}

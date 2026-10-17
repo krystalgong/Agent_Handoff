@@ -1,0 +1,111 @@
+{
+  "request": {
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Extract atomic information ONLY from the single customer message below. Return short EXACT contiguous source substrings, each covering one independently removable identity/fact, action request, condition, preference or scoped consent. Capture every name, date of birth, account/reservation ID, payment choice, negative rule, budget and yes/no decision. Split independently meaningful parts of a sentence but preserve negation and conditions. Do not repeat the same quote. Skip greetings and thanks. Do not extract from assistant context or the catalog. fact_id may point to the provided catalog ONLY for the SAME EXISTING fact asserted by the quote. A desired change, preference, rule, budget or consent is not an existing fact: use null. asserted_value must be the literal customer value, not the DB value if they disagree. No prose or rationale outside this schema."
+      },
+      {
+        "role": "user",
+        "content": "{\"customer_message\": {\"id\": \"m0006\", \"source_idx\": 5, \"role\": \"user\", \"content\": \"I found it. The reservation ID is NYCHI12345. Can you help me with the changes now?\"}, \"assistant_context\": {\"id\": \"m0005\", \"source_idx\": 4, \"role\": \"assistant\", \"content\": \"Of course, take your time. If you need any assistance, feel free to let me know.\"}, \"matching_existing_facts\": []}"
+      }
+    ],
+    "temperature": 0,
+    "seed": 6,
+    "max_tokens": 3000,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "research_annotation",
+        "schema": {
+          "$defs": {
+            "QuoteAtom": {
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "title": "Quote",
+                  "type": "string"
+                },
+                "fact_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Fact Id"
+                },
+                "asserted_value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Asserted Value"
+                }
+              },
+              "required": [
+                "quote",
+                "fact_id",
+                "asserted_value"
+              ],
+              "title": "QuoteAtom",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/QuoteAtom"
+              },
+              "maxItems": 24,
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "MessageAtoms",
+          "type": "object"
+        },
+        "strict": true
+      }
+    }
+  },
+  "response": {
+    "id": "chatcmpl-a585d13f791648d9985869523cb7d2b8",
+    "object": "chat.completion",
+    "created": 1792212210,
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": null,
+          "content": "{ \"items\": [ { \"quote\": \"The reservation ID is NYCHI12345\", \"fact_id\": null, \"asserted_value\": \"NYCHI12345\" }, { \"quote\": \"Can you help me with the changes now?\", \"fact_id\": null, \"asserted_value\": \"Can you help me with the changes now?\" } ] }",
+          "tool_calls": []
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 297,
+      "total_tokens": 381,
+      "completion_tokens": 84,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "wall_seconds": 20.165711105801165
+}

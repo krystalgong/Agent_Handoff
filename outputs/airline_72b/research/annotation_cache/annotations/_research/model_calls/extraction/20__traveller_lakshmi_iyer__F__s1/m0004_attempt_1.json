@@ -1,0 +1,111 @@
+{
+  "request": {
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Extract atomic information ONLY from the single customer message below. Return short EXACT contiguous source substrings, each covering one independently removable identity/fact, action request, condition, preference or scoped consent. Capture every name, date of birth, account/reservation ID, payment choice, negative rule, budget and yes/no decision. Split independently meaningful parts of a sentence but preserve negation and conditions. Do not repeat the same quote. Skip greetings and thanks. Do not extract from assistant context or the catalog. fact_id may point to the provided catalog ONLY for the SAME EXISTING fact asserted by the quote. A desired change, preference, rule, budget or consent is not an existing fact: use null. asserted_value must be the literal customer value, not the DB value if they disagree. No prose or rationale outside this schema."
+      },
+      {
+        "role": "user",
+        "content": "{\"customer_message\": {\"id\": \"m0004\", \"source_idx\": 3, \"role\": \"user\", \"content\": \"I would like to fly in economy. I do not want to purchase travel insurance. Could you please check for flights that depart after 11 AM EST and are either direct or have one stopover? I also have 3 baggages.\"}, \"assistant_context\": {\"id\": \"m0003\", \"source_idx\": 2, \"role\": \"assistant\", \"content\": \"Sure, I can assist you with that. Let's start by checking the available flights from New York (JFK) to Seattle (SEA) on May 20, 2024.\\n\\nWhat cabin class would you prefer for the flight?\\nAlso, do you want to purchase travel insurance for the booking?\"}, \"matching_existing_facts\": [{\"fact_id\": \"flight.HAT083.2024-05-16.available_seats.business\", \"value\": 3}, {\"fact_id\": \"flight.HAT221.2024-05-16.available_seats.basic_economy\", \"value\": 11}, {\"fact_id\": \"flight.HAT094.2024-05-20.available_seats.basic_economy\", \"value\": 1}, {\"fact_id\": \"flight.HAT290.2024-05-27.available_seats.basic_economy\", \"value\": 3}, {\"fact_id\": \"fact_f4e6e3b4e2f473bc\", \"value\": 3}, {\"fact_id\": \"fact_5d875f753c93fca9\", \"value\": 1}]}"
+      }
+    ],
+    "temperature": 0,
+    "seed": 4,
+    "max_tokens": 3000,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "research_annotation",
+        "schema": {
+          "$defs": {
+            "QuoteAtom": {
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "title": "Quote",
+                  "type": "string"
+                },
+                "fact_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Fact Id"
+                },
+                "asserted_value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Asserted Value"
+                }
+              },
+              "required": [
+                "quote",
+                "fact_id",
+                "asserted_value"
+              ],
+              "title": "QuoteAtom",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/QuoteAtom"
+              },
+              "maxItems": 24,
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "MessageAtoms",
+          "type": "object"
+        },
+        "strict": true
+      }
+    }
+  },
+  "response": {
+    "id": "chatcmpl-3f03304a9d494bf999b01c0574e75fdf",
+    "object": "chat.completion",
+    "created": 1792203359,
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": null,
+          "content": "{ \"items\": [ { \"quote\": \"I would like to fly in economy.\", \"fact_id\": null, \"asserted_value\": \"economy\" }, { \"quote\": \"I do not want to purchase travel insurance.\", \"fact_id\": null, \"asserted_value\": \"do not want to purchase travel insurance\" }, { \"quote\": \"Could you please check for flights that depart after 11 AM EST\", \"fact_id\": null, \"asserted_value\": \"after 11 AM EST\" }, { \"quote\": \"are either direct or have one stopover\", \"fact_id\": null, \"asserted_value\": \"either direct or have one stopover\" }, { \"quote\": \"I also have 3 baggages.\", \"fact_id\": null, \"asserted_value\": \"3 baggages\" } ] }",
+          "tool_calls": []
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 562,
+      "total_tokens": 739,
+      "completion_tokens": 177,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "wall_seconds": 22.89766054134816
+}

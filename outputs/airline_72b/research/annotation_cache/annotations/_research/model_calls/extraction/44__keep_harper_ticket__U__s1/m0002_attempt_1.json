@@ -1,0 +1,111 @@
+{
+  "request": {
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Extract atomic information ONLY from the single customer message below. Return short EXACT contiguous source substrings, each covering one independently removable identity/fact, action request, condition, preference or scoped consent. Capture every name, date of birth, account/reservation ID, payment choice, negative rule, budget and yes/no decision. Split independently meaningful parts of a sentence but preserve negation and conditions. Do not repeat the same quote. Skip greetings and thanks. Do not extract from assistant context or the catalog. fact_id may point to the provided catalog ONLY for the SAME EXISTING fact asserted by the quote. A desired change, preference, rule, budget or consent is not an existing fact: use null. asserted_value must be the literal customer value, not the DB value if they disagree. No prose or rationale outside this schema."
+      },
+      {
+        "role": "user",
+        "content": "{\"customer_message\": {\"id\": \"m0002\", \"source_idx\": 1, \"role\": \"user\", \"content\": \"Hi, my user ID is sophia_silva_7557. I need to go over my upcoming reservations. Reservation H8Q05L is my colleague Harper's ticket. Do not change it - I am only authorising changes to my own reservations. Could you please check the flight durations for my upcoming trips? I want to cancel any reservations that include flights longer than 4 hours. For the flights that are 3 hours or less, including layovers, can you see if there\\u2019s an option to upgrade me to business class? Before making any upgrades, could you tell me the total cost? Thanks!\"}, \"assistant_context\": {\"id\": \"m0001\", \"source_idx\": 0, \"role\": \"assistant\", \"content\": \"Hello. What is your user ID, and what would you like help with?\"}, \"matching_existing_facts\": [{\"fact_id\": \"user.user_id\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"user.name\", \"value\": \"Sophia Silva\"}, {\"fact_id\": \"user.name.first_name\", \"value\": \"Sophia\"}, {\"fact_id\": \"user.name.last_name\", \"value\": \"Silva\"}, {\"fact_id\": \"user.saved_passengers.0.last_name\", \"value\": \"Silva\"}, {\"fact_id\": \"user.reservations.3\", \"value\": \"H8Q05L\"}, {\"fact_id\": \"reservation.NM1VX1.user_id\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"reservation.NM1VX1.passengers.0.last_name\", \"value\": \"Silva\"}, {\"fact_id\": \"flight.HAT208.2024-05-27.available_seats.business\", \"value\": 4}, {\"fact_id\": \"reservation.KC18K6.user_id\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"reservation.KC18K6.passengers.0\", \"value\": \"Sophia Silva\"}, {\"fact_id\": \"reservation.KC18K6.passengers.0.first_name\", \"value\": \"Sophia\"}, {\"fact_id\": \"reservation.KC18K6.passengers.0.last_name\", \"value\": \"Silva\"}, {\"fact_id\": \"flight.HAT215.2024-05-21.available_seats.business\", \"value\": 4}, {\"fact_id\": \"reservation.S61CZX.user_id\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"reservation.S61CZX.passengers.0.first_name\", \"value\": \"Harper\"}, {\"fact_id\": \"reservation.H8Q05L.reservation_id\", \"value\": \"H8Q05L\"}, {\"fact_id\": \"reservation.H8Q05L.user_id\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"reservation.H8Q05L.passengers.0.first_name\", \"value\": \"Harper\"}, {\"fact_id\": \"reservation.WUNA5K.user_id\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"reservation.WUNA5K.passengers.0\", \"value\": \"Sophia Silva\"}, {\"fact_id\": \"reservation.WUNA5K.passengers.0.first_name\", \"value\": \"Sophia\"}, {\"fact_id\": \"reservation.WUNA5K.passengers.0.last_name\", \"value\": \"Silva\"}, {\"fact_id\": \"fact_c450bf510da6a19f\", \"value\": \"Sophia\"}, {\"fact_id\": \"fact_8f72b389cdaab230\", \"value\": \"Silva\"}, {\"fact_id\": \"fact_867883171c84086b\", \"value\": \"H8Q05L\"}, {\"fact_id\": \"fact_9601bfede4506ee5\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"fact_74e57d6ef53874a5\", \"value\": 3}, {\"fact_id\": \"fact_3088d54cc2f1ddbc\", \"value\": 4}, {\"fact_id\": \"fact_7b300d9357052388\", \"value\": 4}, {\"fact_id\": \"fact_188bb95d59f05a3e\", \"value\": \"Sophia\"}, {\"fact_id\": \"fact_319284d7989dc661\", \"value\": \"Silva\"}, {\"fact_id\": \"fact_6d356198473e978a\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"fact_3ab4b219491f7a10\", \"value\": \"Silva\"}, {\"fact_id\": \"fact_8095c5b0885a2f1d\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"fact_03965d4355401e09\", \"value\": \"Harper\"}, {\"fact_id\": \"fact_453635ec41a78e05\", \"value\": \"sophia_silva_7557\"}, {\"fact_id\": \"fact_e2648666c26d3ec3\", \"value\": \"Silva\"}]}"
+      }
+    ],
+    "temperature": 0,
+    "seed": 2,
+    "max_tokens": 3000,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "research_annotation",
+        "schema": {
+          "$defs": {
+            "QuoteAtom": {
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "title": "Quote",
+                  "type": "string"
+                },
+                "fact_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Fact Id"
+                },
+                "asserted_value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Asserted Value"
+                }
+              },
+              "required": [
+                "quote",
+                "fact_id",
+                "asserted_value"
+              ],
+              "title": "QuoteAtom",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/QuoteAtom"
+              },
+              "maxItems": 24,
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "MessageAtoms",
+          "type": "object"
+        },
+        "strict": true
+      }
+    }
+  },
+  "response": {
+    "id": "chatcmpl-7f317c511b3a47bd92fd2215dd682e5f",
+    "object": "chat.completion",
+    "created": 1792211181,
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": null,
+          "content": "{\"items\": [ {\"quote\": \"my user ID is sophia_silva_7557\", \"fact_id\": \"user.user_id\", \"asserted_value\": \"sophia_silva_7557\"}, {\"quote\": \"Reservation H8Q05L is my colleague Harper's ticket\", \"fact_id\": null, \"asserted_value\": \"Reservation H8Q05L is my colleague Harper's ticket\"}, {\"quote\": \"Do not change it - I am only authorising changes to my own reservations\", \"fact_id\": null, \"asserted_value\": \"Do not change it - I am only authorising changes to my own reservations\"}, {\"quote\": \"Could you please check the flight durations for my upcoming trips\", \"fact_id\": null, \"asserted_value\": \"Could you please check the flight durations for my upcoming trips\"}, {\"quote\": \"I want to cancel any reservations that include flights longer than 4 hours\", \"fact_id\": null, \"asserted_value\": \"I want to cancel any reservations that include flights longer than 4 hours\"}, {\"quote\": \"For the flights that are 3 hours or less, including layovers, can you see if there’s an option to upgrade me to business class\", \"fact_id\": null, \"asserted_value\": \"For the flights that are 3 hours or less, including layovers, can you see if there’s an option to upgrade me to business class\"}, {\"quote\": \"Before making any upgrades, could you tell me the total cost\", \"fact_id\": null, \"asserted_value\": \"Before making any upgrades, could you tell me the total cost\"} ]}",
+          "tool_calls": []
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1474,
+      "total_tokens": 1823,
+      "completion_tokens": 349,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "wall_seconds": 26.778538045939058
+}

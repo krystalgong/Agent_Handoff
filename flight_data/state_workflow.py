@@ -37,6 +37,8 @@ from flight_data.study import (
     structured_call,
 )
 
+INTAKE_DENIAL_TEXT = "Error: This intake stage permits read-only information gathering."
+
 
 class StateItem(ExtractedItem):
     status: Literal["active", "superseded", "uncertain"]
@@ -238,7 +240,7 @@ def fresh_case(db, task):
     return env
 
 
-def import_record(raw, cid, task, db):
+def import_record(raw, cid, task, db, *, allow_dispatcher_denials=False):
     native = native_history(raw)
     env = fresh_case(db, task)
     before = state_hash(env)
@@ -247,8 +249,20 @@ def import_record(raw, cid, task, db):
         if message.role == "assistant":
             for call in message.tool_calls or []:
                 if call.name not in READ_TOOLS:
-                    raise ValueError(f"Intake contains a non-read tool: {call.name}")
-                pending.append(env.get_response(call))
+                    if not allow_dispatcher_denials:
+                        raise ValueError(
+                            f"Intake contains a non-read tool: {call.name}"
+                        )
+                    # Reproduce the dispatcher response WITHOUT executing the call.
+                    # The recorded tool response must match this exact error below.
+                    from tau2.data_model.message import ToolMessage
+
+                    actual = ToolMessage(
+                        role="tool", id=call.id, content=INTAKE_DENIAL_TEXT, error=True
+                    )
+                else:
+                    actual = env.get_response(call)
+                pending.append(actual)
         elif message.role == "tool":
             actual = pending.pop(0)
             try:
@@ -277,6 +291,46 @@ def import_record(raw, cid, task, db):
         ],
     }
     return record, native
+
+
+def reference_intake(raw):
+    """Reference replay includes observed reads, never dispatcher-blocked actions.
+
+    Raw history remains complete for A, annotation and audit. Only the replay
+    adapter excludes exact, validated denials so native grading cannot execute
+    a write that was never dispatched. Other errors are not silently removed.
+    """
+    from tau2.data_model.message import AssistantMessage, ToolMessage
+
+    history = native_history(raw)
+    denied = {
+        call.id
+        for m in history
+        if isinstance(m, AssistantMessage)
+        for call in m.tool_calls or []
+        if call.name not in READ_TOOLS
+    }
+    responses = {m.id: m for m in history if isinstance(m, ToolMessage)}
+    if any(
+        i not in responses
+        or not responses[i].error
+        or responses[i].content != INTAKE_DENIAL_TEXT
+        for i in denied
+    ):
+        raise ValueError(
+            "Non-read intake call lacks its exact dispatcher-denial evidence"
+        )
+    replay = []
+    for message in history:
+        if isinstance(message, ToolMessage) and message.id in denied:
+            continue
+        if isinstance(message, AssistantMessage) and message.tool_calls:
+            calls = [c for c in message.tool_calls if c.id not in denied]
+            if not calls and not message.content:
+                continue
+            message = message.model_copy(update={"tool_calls": calls or None})
+        replay.append(message)
+    return replay
 
 
 def align_unique_quote(item, customers, messages):

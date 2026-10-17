@@ -1,0 +1,111 @@
+{
+  "request": {
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Extract atomic information ONLY from the single customer message below. Return short EXACT contiguous source substrings, each covering one independently removable identity/fact, action request, condition, preference or scoped consent. Capture every name, date of birth, account/reservation ID, payment choice, negative rule, budget and yes/no decision. Split independently meaningful parts of a sentence but preserve negation and conditions. Do not repeat the same quote. Skip greetings and thanks. Do not extract from assistant context or the catalog. fact_id may point to the provided catalog ONLY for the SAME EXISTING fact asserted by the quote. A desired change, preference, rule, budget or consent is not an existing fact: use null. asserted_value must be the literal customer value, not the DB value if they disagree. No prose or rationale outside this schema."
+      },
+      {
+        "role": "user",
+        "content": "{\"customer_message\": {\"id\": \"m0010\", \"source_idx\": 9, \"role\": \"user\", \"content\": \"I would like to use my two certificates to pay. If only one certificate can be used, I prefer using the larger one, and pay the rest with my 7447 card. Can you check if I have any certificates available and their values?\"}, \"assistant_context\": {\"id\": \"m0009\", \"source_idx\": 8, \"role\": \"assistant\", \"content\": \"Sure, since you are not a member, you will have to pay for all 3 checked bags. Each extra bag costs $50.\\n\\nSo, the total cost for the 3 checked bags will be:\\n- 3 bags * $50 = **$150**\\n\\nThe total cost for the flight and the checked bags will be:\\n- Flight cost: $255\\n- Checked bags: $150\\n- **Total: $405**\\n\\nWould you like to proceed with this booking? If so, I will need to confirm the payment method. Please provide the payment method you would like to use, and ensure it is already in your user profile.\"}, \"matching_existing_facts\": [{\"fact_id\": \"user.payment_methods.credit_card_4421486.last_four\", \"value\": \"7447\"}, {\"fact_id\": \"user.payment_methods.certificate_4856383.source\", \"value\": \"certificate\"}, {\"fact_id\": \"user.payment_methods.certificate_7504069.source\", \"value\": \"certificate\"}, {\"fact_id\": \"reservation.NO6JO3.total_baggages\", \"value\": 2}, {\"fact_id\": \"flight.HAT083.2024-05-16.status\", \"value\": \"available\"}, {\"fact_id\": \"flight.HAT083.2024-05-16.available_seats.economy\", \"value\": 2}, {\"fact_id\": \"flight.HAT221.2024-05-16.status\", \"value\": \"available\"}, {\"fact_id\": \"flight.HAT221.2024-05-16.available_seats.business\", \"value\": 2}, {\"fact_id\": \"flight.HAT094.2024-05-20.status\", \"value\": \"available\"}, {\"fact_id\": \"flight.HAT094.2024-05-20.available_seats.basic_economy\", \"value\": 1}, {\"fact_id\": \"flight.HAT294.2024-05-20.status\", \"value\": \"available\"}, {\"fact_id\": \"flight.HAT290.2024-05-27.status\", \"value\": \"available\"}, {\"fact_id\": \"fact_a967d870ad650be1\", \"value\": 2}, {\"fact_id\": \"fact_4b5da43a382772f2\", \"value\": \"available\"}, {\"fact_id\": \"fact_362badb57fba8dd4\", \"value\": \"available\"}, {\"fact_id\": \"fact_99cca6259d5cc79f\", \"value\": 2}, {\"fact_id\": \"fact_9f794b1e2217a6e8\", \"value\": \"available\"}, {\"fact_id\": \"fact_5d875f753c93fca9\", \"value\": 1}, {\"fact_id\": \"fact_438157e7b06a04f1\", \"value\": \"available\"}, {\"fact_id\": \"fact_2b21816fcc18addd\", \"value\": \"available\"}, {\"fact_id\": \"fact_c9317c3e53a4c1b9\", \"value\": \"certificate\"}, {\"fact_id\": \"fact_061d92cd2cd041f3\", \"value\": \"certificate\"}, {\"fact_id\": \"fact_c3720236455ced11\", \"value\": \"7447\"}]}"
+      }
+    ],
+    "temperature": 0,
+    "seed": 10,
+    "max_tokens": 3000,
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "research_annotation",
+        "schema": {
+          "$defs": {
+            "QuoteAtom": {
+              "additionalProperties": false,
+              "properties": {
+                "quote": {
+                  "title": "Quote",
+                  "type": "string"
+                },
+                "fact_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Fact Id"
+                },
+                "asserted_value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Asserted Value"
+                }
+              },
+              "required": [
+                "quote",
+                "fact_id",
+                "asserted_value"
+              ],
+              "title": "QuoteAtom",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/QuoteAtom"
+              },
+              "maxItems": 24,
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "MessageAtoms",
+          "type": "object"
+        },
+        "strict": true
+      }
+    }
+  },
+  "response": {
+    "id": "chatcmpl-3f4094a34fe143ee8381625561449efd",
+    "object": "chat.completion",
+    "created": 1792203406,
+    "model": "Qwen/Qwen2.5-72B-Instruct-AWQ",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": null,
+          "content": "{\"items\": [{\"quote\": \"I would like to use my two certificates to pay.\", \"fact_id\": null, \"asserted_value\": \"I would like to use my two certificates to pay.\"}, {\"quote\": \"If only one certificate can be used, I prefer using the larger one,\", \"fact_id\": null, \"asserted_value\": \"If only one certificate can be used, I prefer using the larger one,\"}, {\"quote\": \"and pay the rest with my 7447 card.\", \"fact_id\": null, \"asserted_value\": \"and pay the rest with my 7447 card.\"}, {\"quote\": \"Can you check if I have any certificates available and their values?\", \"fact_id\": null, \"asserted_value\": \"Can you check if I have any certificates available and their values?\"}]}",
+          "tool_calls": []
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1118,
+      "total_tokens": 1295,
+      "completion_tokens": 177,
+      "prompt_tokens_details": null
+    },
+    "prompt_logprobs": null
+  },
+  "wall_seconds": 22.96327276993543
+}
