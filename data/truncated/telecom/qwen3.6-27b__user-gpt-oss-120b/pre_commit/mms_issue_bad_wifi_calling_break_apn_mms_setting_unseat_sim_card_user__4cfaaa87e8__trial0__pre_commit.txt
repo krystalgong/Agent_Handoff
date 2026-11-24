@@ -1,0 +1,121 @@
+# telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_bad_wifi_calling_break_apn_mms_setting_unseat_sim_card_user__4cfaaa87e8__trial0__pre_commit
+# policy=pre_commit (aliases ['pre_commit']) cut_index=50 anchor=final_agent_message
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, yeah, I’m having trouble sending MMS messages. It’s been not working for a few hours now. I’m currently in France and need to get it fixed.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, can you confirm: when you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data? And do regular texts (SMS) and calls work?
+[003] USER: Sure thing. My number is 555‑123‑2002.
+
+When I turn off Wi‑Fi, I can still browse the web and use apps over mobile data, so data’s working. SMS texts and calls are fine too. The only thing that’s not working is sending MMS.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT: 
+
+Thanks. Since your mobile data and calls are working, the issue is likely related to MMS-specific settings. Let's check your APN settings first, as an incorrect or missing MMSC URL is a very common cause.
+
+Please run `check_apn_settings()` on your device and tell me exactly what it displays for the APN name and MMSC URL.
+[011] USER CALLS check_apn_settings({})
+[012] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): Not Set
+(These are technical settings, usually best left unchanged.)
+[013] USER: Thanks for checking that. Since the MMSC URL is missing, the phone can’t route picture messages. Let’s add the correct MMSC URL for my carrier while I’m abroad.
+
+Can you give me the proper MMSC URL I should use for my plan in France, or should I just set a generic one? If you have the exact value, I’ll go ahead and update the APN settings.
+[014] AGENT: 
+
+You don't need to manually enter a specific URL. The system will automatically apply the correct carrier settings when you reset them. 
+
+Please run `reset_apn_settings()` on your device. After that, run `reboot_device()` to apply the changes. Once your phone restarts, try sending an MMS again and let me know the result.
+[015] USER CALLS reset_apn_settings({})
+[016] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[017] USER CALLS reboot_device({})
+[018] TOOL->USER: Resetting APN settings...
+Restarting network services...
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[019] USER CALLS can_send_mms({})
+[020] TOOL->USER: Your messaging app cannot send MMS messages.
+[021] USER: I reset the APN and rebooted, but I still can’t send an MMS. The app still says it can’t send picture messages.
+[022] AGENT: 
+
+Wi‑Fi Calling can sometimes interfere with MMS, especially while roaming. Please run `check_wifi_calling_status()` on your device and let me know what it shows.
+[023] USER CALLS check_wifi_calling_status({})
+[024] TOOL->USER: Wi-Fi Calling is currently turned ON.
+[025] USER: Got it. Let’s try turning Wi‑Fi Calling off and see if that clears up the MMS issue.
+
+I’ll run `toggle_wifi_calling()` to disable it.
+[025] USER CALLS toggle_wifi_calling({})
+[026] TOOL->USER: Wi-Fi Calling is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[027] USER: Okay, Wi‑Fi Calling is off now. I’ll give sending an MMS another try… 
+
+It still isn’t working – the message won’t send and I get the same error.
+[028] AGENT: 
+
+Thanks for trying that. Since you're traveling in France, let's verify two settings that commonly block MMS while abroad:
+
+1. Please run `check_app_permissions(app_name="messaging")` and tell me exactly which permissions are listed as granted.
+2. Please run `check_network_status()` and let me know if it shows **Data Roaming** as ON or OFF on your device.
+
+Once you share those results, I'll guide you through the exact fix.
+[029] USER CALLS check_app_permissions({"app_name": "messaging"})
+[030] TOOL->USER: App 'messaging' has permission for: sms, storage, phone.
+[031] USER CALLS check_network_status({})
+[032] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: missing
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[033] USER: The permissions look fine – I have sms, storage and phone access.  
+
+But the network status shows my SIM is missing, no cellular service, and data roaming is OFF. That’s probably why MMS can’t go through. 
+
+What should I do next?
+[034] AGENT: 
+
+Since your phone reports the SIM is missing, please run `reseat_sim_card()` now. After it completes, run `check_sim_status()` and let me know exactly what it shows.
+[035] USER CALLS reseat_sim_card({})
+[036] TOOL->USER: SIM card re-seated successfully.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[037] USER CALLS check_sim_status({})
+[038] TOOL->USER: Your SIM card is active and working.
+[039] USER: Great, the SIM is active again and I have signal. I’ll try sending an MMS now… 
+
+It still won’t send – I get the same error message that it can’t send the picture.
+[039] USER CALLS toggle_roaming({})
+[040] TOOL->USER: Data Roaming is now ON.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[041] USER CALLS can_send_mms({})
+[042] TOOL->USER: Your messaging app can send MMS messages.
+[043] USER: You're welcome! Glad we got it sorted. If you run into anything else, just let me know. Take care!
+[044] AGENT: 
+
+I'm glad to hear that! To ensure your service is fully restored while you're abroad, please run `check_sim_status()` and let me know if it now shows 'Active'. Once confirmed, try sending an MMS again and share the result. If it still shows 'Missing' or 'Locked', let me know exactly what it says so I can guide you further.
+[045] USER CALLS check_sim_status({})
+[046] TOOL->USER: Your SIM card is active and working.
+[047] USER CALLS can_send_mms({})
+[048] TOOL->USER: Your messaging app can send MMS messages.
+[049] USER: All right, everything’s back to normal now. Thanks for your help!
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[050] AGENT: 
+
+You're very welcome! I'm glad everything is back to normal. Your MMS should now send successfully while you're in France. If you run into any other issues or need further assistance, feel free to reach out. Have a great trip!
+[051] USER: ###STOP###

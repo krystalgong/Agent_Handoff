@@ -1,0 +1,133 @@
+# telecom/gpt-oss-20b__user-gpt-oss-120b/mms_issue_airplane_mode_on_break_app_both_permissions_data_usage_excee_549e03f670__trial0__pre_commit
+# policy=pre_commit (aliases ['pre_commit']) cut_index=22 anchor=write:enable_roaming
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m Priya. I’ve been trying to send MMS messages on my phone for a few hours now and nothing goes through. I’m currently in France and need to get this fixed so I can send an MMS. Can you help?
+[002] AGENT CALLS get_customer_by_phone({"phone_number": "?"})
+[003] TOOL->AGENT: Error: Customer with phone number ? not found or ambiguous
+[004] AGENT: Sure, Priya! Could you please share the phone number you’re trying to use for MMS? That’ll help me look up your account and get started.
+[005] USER: My number is 555‑123‑2002.
+[006] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[007] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Priya Patil", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[008] AGENT: Thanks for the number, Priya. Let’s start by checking a few things on your phone to see why MMS isn’t working.
+
+1. **Check your network status** – This will tell us if you’re connected to a cellular network, if data is enabled, and whether roaming is on.  
+2. **Check if you’re roaming** – Since you’re in France, we need to confirm that your line is roaming‑enabled.  
+3. **Check your APN settings** – Incorrect APN or missing MMSC URL can block MMS.  
+
+Could you please run the following on your phone and share the results with me?
+
+- `check_network_status()`  
+- `check_apn_settings()`  
+
+Once I have that information, I can guide you through the next steps.
+[009] USER CALLS check_network_status({})
+[010] TOOL->USER: Airplane Mode: ON
+SIM Card Status: active
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[011] USER CALLS check_apn_settings({})
+[012] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[013] USER: Here’s what I see:
+
+- **Network status** – Airplane Mode is ON, so I have no cellular service at all. Data roaming is off, and Wi‑Fi is off too.  
+- **APN settings** – The APN is set to “internet” with the MMSC URL http://mms.carrier.com/mms/wapenc, which looks correct.
+
+So the phone can’t even connect to a network because Airplane Mode is enabled. What should I do next?
+[014] AGENT CALLS toggle_airplane_mode({"customer_id": "C1001", "line_id": "L1001", "state": "off"})
+[015] TOOL->AGENT: Error: Tool 'toggle_airplane_mode' not found.
+[016] AGENT: It looks like Airplane Mode is turned on, which is why you’re not seeing any cellular service. Please turn Airplane Mode off on your phone. Once you’ve done that, let me know what the network status shows (you can run `check_network_status()` again). That will confirm whether you’re now connected to a cellular network and if data roaming is enabled.
+[017] USER CALLS toggle_airplane_mode({})
+[018] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[019] USER CALLS check_network_status({})
+[020] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[021] USER: Airplane Mode is off now, and the network status shows:
+
+- Airplane Mode: OFF  
+- SIM: active  
+- Cellular connection: **connected** on **5G** with excellent signal  
+- Mobile data: enabled  
+- Data roaming: still **off** (I’m still in France)  
+- Wi‑Fi: off  
+
+So I have a cellular connection, but I still can’t send MMS. What should we try next?
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[022] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1001"})
+[023] TOOL->AGENT: Roaming enabled successfully
+[024] AGENT: Great, roaming is now enabled on your line. Since you’re in France, that should allow you to use data and MMS while abroad.
+
+Let’s check if your phone can actually send MMS with the current settings. Please run `can_send_mms()` on your device and share the result. That will tell us if there’s still an issue with MMS itself.
+[025] USER CALLS can_send_mms({})
+[026] TOOL->USER: Your messaging app cannot send MMS messages.
+[027] USER: It looks like data roaming is still off, which would block MMS while you’re abroad. Please turn **Data Roaming** on, then run `check_network_status()` again and let me know the updated status. Once roaming is enabled, we can test MMS again.
+[028] AGENT CALLS toggle_roaming({"customer_id": "C1001", "line_id": "L1001", "state": "on"})
+[029] TOOL->AGENT: Error: Tool 'toggle_roaming' not found.
+[030] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1001"})
+[031] TOOL->AGENT: Roaming was already enabled
+[032] AGENT CALLS check_network_status({"customer_id": "C1001", "line_id": "L1001"})
+[033] TOOL->AGENT: Error: Tool 'check_network_status' not found.
+[034] AGENT: It looks like the tool to check the network status directly isn’t available in this session. Could you please run `check_network_status()` on your phone again and share the updated output? That will confirm whether data roaming is now on and that you’re connected to a roaming network. Once I see that, we can try sending an MMS again.
+[035] USER CALLS toggle_roaming({})
+[036] TOOL->USER: Data Roaming is now ON.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[037] USER CALLS check_network_status({})
+[038] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[039] USER CALLS can_send_mms({})
+[040] TOOL->USER: Your messaging app cannot send MMS messages.
+[041] USER: Okay, the network looks fine but MMS still won’t go through. Let’s try resetting the carrier’s MMS settings to make sure everything is correct.
+
+Could you please run the **reset APN settings** command and then check the APN again? After that, run `can_send_mms()` one more time and share the results. That should tell us if the reset fixes the MMS issue.
+[042] AGENT CALLS reset_apn_settings({"customer_id": "C1001", "line_id": "L1001"})
+[043] TOOL->AGENT: Error: Tool 'reset_apn_settings' not found.
+[044] AGENT: I’m sorry, but the tool to reset APN settings isn’t available in this session. Please reset your APN settings manually on your phone (usually in Settings → Mobile Network → APN, then choose “Reset to default” or delete the current APN and create a new one with the carrier’s defaults).  
+
+After you’ve reset the APN, run `check_apn_settings()` again and then `can_send_mms()` to see if MMS works. Let me know the results, and we’ll keep troubleshooting from there.
+[045] USER CALLS check_apn_settings({})
+[046] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[047] USER CALLS toggle_data_saver_mode({})
+[048] TOOL->USER: Data Saver Mode is now ON.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[049] USER CALLS toggle_data_saver_mode({})
+[050] TOOL->USER: Data Saver Mode is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[051] USER: Okay, like I literally just told you, the MMS still won’t send even after resetting the APN and turning data roaming on. I’m ready to add a 2 GB data top‑up if that’s what’s needed, but I don’t want to change my plan. What do we do next?
+[052] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1001"})
+[053] TOOL->AGENT: {"line_id": "L1001", "data_used_gb": "3.2", "data_limit_gb": "5.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[054] AGENT: Thanks for the data usage info. Your line is still well below the 5 GB limit, so data usage isn’t the issue.
+
+Since MMS still isn’t working after resetting APN and enabling roaming, the next step is to check whether the line’s roaming feature is actually enabled in the system. Let’s confirm that the line is marked as roaming‑enabled. I’ll run a check on the line’s status.
+[054] AGENT CALLS get_details_by_id({"id": "L1001"})
+[055] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[056] AGENT CALLS transfer_to_human_agents({"summary": "Priya is unable to send MMS in France despite roaming enabled, APN reset, data roaming on. No resolution via tools."})
+[057] TOOL->AGENT: Transfer successful
+[058] AGENT: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[059] USER: ###TRANSFER###

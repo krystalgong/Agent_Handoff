@@ -1,0 +1,243 @@
+# telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_break_app_storage_permission_unseat_sim_card_user_abroad_roa_ed239197e9__trial0__early
+# policy=early (aliases ['early']) cut_index=4 anchor=write:enable_roaming
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hi, I’m Priya. I’ve been trying to send MMS messages for the past few hours and nothing goes through. I’m currently in France and need to get this fixed so I can send a picture message.
+[002] AGENT: 
+
+Hello Priya. I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) When you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data?
+2) Do you see a roaming indicator (like an "R") or 4G/5G on your status bar, or does it show 2G/3G?
+3) Are regular texts (SMS) and calls working?
+[003] USER: Sure, here are the details you asked for:
+
+- Phone number: **555‑123‑2002**
+
+1) When I turn off Wi‑Fi, I can browse the web and use apps over mobile data without any problem.  
+2) In the status bar I see a roaming “R” next to a 4G/LTE icon. It’s not showing 2G/3G.  
+3) SMS texts and calls are working fine. The only thing that’s broken is sending MMS.
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Priya Patil", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT: 
+
+I found your line ending in 2002 (line ID L1002). I see that **roaming is currently disabled** on this line. Since you're in France, MMS requires roaming to be enabled on the line. Let me enable roaming for you at no cost.
+
+
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT: 
+
+Roaming has been enabled on your line. Now, since you're abroad, please make sure **Data Roaming** is turned ON in your phone's settings. You can do this by using the `toggle_roaming()` action on your device.
+
+After enabling data roaming on the phone, please try sending an MMS again. If it still fails, we'll check a couple of MMS-specific settings (APN/MMSC, Wi‑Fi Calling, and app permissions).
+
+Could you confirm once you've turned on Data Roaming on the device, and whether the MMS goes through? If not, let me know exactly what error or behavior you see (e.g., stuck on "sending" or failed).
+[013] USER CALLS toggle_roaming({"": {}})
+[014] TOOL->USER: Error: TelecomUserTools.toggle_roaming() got an unexpected keyword argument ''
+[015] USER CALLS toggle_roaming({})
+[016] TOOL->USER: Data Roaming is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[017] USER CALLS toggle_roaming({})
+[018] TOOL->USER: Data Roaming is now ON.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[019] USER CALLS can_send_mms({})
+[020] TOOL->USER: Your messaging app cannot send MMS messages.
+[021] USER: I’ve turned Data Roaming ON, but the messaging app still can’t send an MMS. It just stays on “sending” and never goes through.
+[022] AGENT: 
+
+Thanks for confirming. Since MMS still won't send, the next most common cause is APN/MMSC settings. Let's check those first.
+
+Please run this on your phone and share the result:
+- `check_apn_settings()`
+
+It will show the APN name and the MMSC URL. Once I have that, I'll guide you through the exact fix (if needed, we'll reset APN and reboot the device).
+[023] USER CALLS check_apn_settings({})
+[024] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[025] USER: The APN name is **internet** and the MMSC URL is **http://mms.carrier.com/mms/wapenc**.
+[026] AGENT: 
+
+Thanks. The APN shows an MMSC URL, but MMS can still fail due to other settings. A common issue while roaming is Wi‑Fi Calling interfering with MMS.
+
+Please check your Wi‑Fi Calling status and share the result:
+- `check_wifi_calling_status()`
+
+Once I have that, I'll guide you through the next step.
+[027] USER CALLS check_wifi_calling_status({})
+[028] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[029] USER: Thanks for confirming. Since Wi‑Fi Calling is off, let’s check a couple more things that can block MMS while roaming:
+
+1. **Data Saver** – if it’s on, it can restrict background data for the messaging app.  
+2. **Messaging app permissions** – the app needs permission to use mobile data and storage.
+
+Could you run the following two checks and share the results?
+
+- `check_data_restriction_status()`  
+- `check_app_permissions()` (use **app_name** = “Messaging” or the name of your default messaging app)
+
+Once I have those, I’ll tell you exactly what to adjust.
+[030] AGENT: 
+
+I can't run checks on your device directly—you'll need to run them on your phone and share the results with me. Please do the following on your device and paste the outputs here:
+
+1) `check_data_restriction_status()`
+2) `check_app_permissions(app_name="Messaging")`  
+   (If your default messaging app has a different name, use that exact name instead.)
+
+Once I have both results, I'll guide you through the exact fix.
+[031] USER CALLS check_data_restriction_status({})
+[032] TOOL->USER: Data Saver mode is OFF.
+[033] USER CALLS check_app_permissions({"app_name": "Messaging"})
+[034] TOOL->USER: App 'Messaging' not found on this phone.
+[035] USER CALLS check_installed_apps({})
+[036] TOOL->USER: The following apps are installed on the phone: messaging, browser
+[037] USER CALLS check_app_permissions({"app_name": "messaging"})
+[038] TOOL->USER: App 'messaging' has permission for: sms, phone.
+[039] USER: Can you grant the **messaging** app permission to use mobile data (background data) and storage? That should let it attach pictures and send MMS. Let me know once the permissions are added.
+[040] AGENT: 
+
+I can't directly grant permissions on your device—you'll need to do that on your phone. But first, let's check what permissions the messaging app currently has.
+
+Please run this on your device and share the result:
+- `check_app_permissions(app_name="messaging")`
+
+Once I see which permissions are already granted, I'll guide you to grant any missing ones (typically "storage" and "sms" for MMS).
+[041] USER CALLS grant_app_permission({"app_name": "messaging", "permission": "storage"})
+[042] TOOL->USER: Success. Permission 'storage' granted to app 'messaging'.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[043] USER CALLS toggle_data({})
+[044] TOOL->USER: Mobile Data is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[045] USER CALLS toggle_data({})
+[046] TOOL->USER: Mobile Data is now ON.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[047] USER: I’ve granted **storage** permission to the **messaging** app and made sure mobile data is turned back on. Let me know if you can now send an MMS successfully.
+[048] AGENT: 
+
+Great—thanks for granting the storage permission. Before we proceed, please try sending an MMS again now that storage permission is granted and mobile data is on.
+
+Let me know the result:
+- Does the MMS send successfully, or does it still get stuck on "sending" or show a failure?
+
+If it still fails, we'll check two more items that commonly block MMS while roaming:
+1) Wi‑Fi Calling status (it can interfere with MMS on some networks)
+2) APN settings (we may need to reset them to defaults and reboot the device)
+
+Please test and share what happens.
+[049] USER CALLS can_send_mms({})
+[050] TOOL->USER: Your messaging app cannot send MMS messages.
+[051] USER: Alright, let’s try resetting the APN to the default values and then give the phone a quick reboot. That usually clears any hidden mis‑configurations that can block MMS while roaming.
+
+Please run these two actions in order and let me know when they’re done:
+
+1. **Reset APN settings** – `reset_apn_settings()`
+2. **Reboot the device** – `reboot_device()`
+
+After the phone comes back up, try sending an MMS again and tell me what you see (sent successfully or still stuck). If it still doesn’t work, we’ll look at the carrier’s roaming‑MMS support or consider a temporary data‑refill.
+[052] AGENT: 
+
+I can't directly execute actions on your device—you'll need to run these on your phone. Please do the following in order:
+
+1) Reset APN settings: `reset_apn_settings()`
+2) Reboot the device: `reboot_device()`
+
+After the phone restarts, wait 1–2 minutes, ensure Mobile Data and Data Roaming are ON, then try sending an MMS again.
+
+Let me know the result:
+- Did the MMS send successfully?
+- Or does it still get stuck on "sending" or show a failure (and what exact message do you see)?
+
+Once you share the result, I'll take the next step if needed.
+[053] USER CALLS reset_apn_settings({})
+[054] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[055] USER CALLS reboot_device({})
+[056] TOOL->USER: Resetting APN settings...
+Restarting network services...
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[057] USER CALLS check_status_bar({})
+[058] TOOL->USER: Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[059] USER CALLS toggle_data({})
+[060] TOOL->USER: Mobile Data is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[061] USER CALLS toggle_data({})
+[062] TOOL->USER: Mobile Data is now ON.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[063] USER: I gave it a try – the MMS still won’t send. It just stays on “sending” and never shows as sent.
+[064] AGENT: 
+
+Thanks for trying that. Since MMS still won't send after the APN reset and reboot, let's check a couple of settings that commonly block MMS while roaming.
+
+Please run this on your device and share the result:
+- `check_wifi_calling_status()`
+
+Wi‑Fi Calling can sometimes interfere with MMS, especially on roaming networks. Once I have that result, I'll guide you through the next step.
+[065] USER CALLS check_wifi_calling_status({})
+[066] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[067] USER: I’m sorry this is still not working. Since we’ve:
+
+* Data roaming ON  
+* Mobile data ON  
+* Storage permission granted  
+* Data‑saver OFF  
+* Wi‑Fi calling OFF  
+* APN reset and reboot done  
+
+the most common remaining cause is that the carrier’s roaming‑MMS service isn’t active on your current network. The only thing we can do from here is either:
+
+1. **Add a small data top‑up** (2 GB) to make sure you have enough balance for roaming‑MMS traffic, or  
+2. **Open a support ticket with the carrier** so they can verify that MMS is enabled for your roaming profile in France.
+
+Which option would you like to try? If you want the 2 GB top‑up, I can process that for you now. If you prefer to contact the carrier, I can give you the reference number and next steps. Let me know.
+[068] AGENT: 
+
+I understand this is frustrating. Before we consider a data top-up or carrier support ticket, let's check one more thing that's required for MMS: the messaging app also needs **SMS permission** (not just storage).
+
+Please run this on your device and share the result:
+- `check_app_permissions(app_name="messaging")`
+
+This will show which permissions are currently granted. If "sms" is not listed, please grant it using:
+- `grant_app_permission(app_name="messaging", permission="sms")`
+
+After granting SMS permission (if needed), try sending an MMS again and let me know the result.
+
+If the SMS permission is already granted and MMS still fails, then we can proceed with either the 2 GB data top-up or opening a carrier support ticket. Which would you prefer?
+[069] USER CALLS check_app_permissions({"app_name": "messaging"})
+[070] TOOL->USER: App 'messaging' has permission for: sms, storage, phone.
+[071] USER: All right, the **messaging** app already has SMS, storage, and phone permissions. Since we’ve confirmed all the usual settings and the MMS still won’t send, the next step is to either add a 2 GB data top‑up or open a support ticket with the carrier to enable roaming‑MMS on your line.
+
+Which option would you like to proceed with?
+[072] AGENT CALLS get_details_by_id({"id": "P1002"})
+[073] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[074] AGENT: 
+
+I see your plan (Premium Plan) has a data refueling price of $2.00 per GB. The maximum refuel allowed is 2 GB, which would cost $4.00 total.
+
+Before proceeding, please confirm:
+- Would you like me to add **2 GB of data** to your line for **$4.00**? This charge will be added to your current bill.
+- Or would you prefer I open a **support ticket** with the carrier to verify that roaming-MMS is enabled on your profile in France?
+
+Let me know which option you'd like to proceed with.
+[075] USER: I’d rather not add a data top‑up. Please open a support ticket with the carrier to verify that roaming‑MMS ? ? ? 
+
+(And if there’s any reference number I should keep handy, let me know.)
+[076] AGENT CALLS transfer_to_human_agents({"summary": "Customer Priya Patil (C1001), line L1002 (555-123-2002) cannot send MMS while roaming in France. Roaming was enabled on the line. Device-side troubleshooting completed: Data Roaming ON, mobile data working (can browse web), SMS/calls working, APN reset + reboot done, Wi-Fi Calling OFF, Data Saver OFF, messaging app has storage and SMS permissions. MMS still stuck on \"sending\". Customer declined 2GB data top-up ($4). Requires carrier support ticket to verify roaming-MMS is enabled on profile for France. Reference number needed for customer."})
+[077] TOOL->AGENT: Transfer successful
+[078] AGENT: 
+
+YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[079] USER: ###TRANSFER###

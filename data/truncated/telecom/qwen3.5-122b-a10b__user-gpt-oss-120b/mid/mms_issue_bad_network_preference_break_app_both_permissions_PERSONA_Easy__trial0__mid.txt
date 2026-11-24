@@ -1,0 +1,216 @@
+# telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_bad_network_preference_break_app_both_permissions_PERSONA_Easy__trial0__mid
+# policy=mid (aliases ['mid']) cut_index=34 anchor=terminal:transfer_to_human_agents
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hi, I’m Priya. I haven’t been able to send any MMS messages for a few hours now. I need to get it working again.
+[002] AGENT: 
+
+Hello Priya. I can help with that. First, I need to identify your account. Please share one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, are you currently traveling outside your home network (roaming)? And can you still make calls and use mobile data (browse the web) on this phone?
+[003] USER: My phone number is 555‑123‑2002. I’m at home in the U.S., not roaming. I can still make calls and browse the web without any problem.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Priya Patil", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT: 
+
+Thank you, Priya. I found your account and the line for phone number 555-123-2002 (line ID L1002). It's Active and roaming is enabled.
+
+Since you can make calls and browse the web, service and mobile data are working. MMS issues are often due to APN/MMSC settings, Wi‑Fi Calling conflicts, network mode (2G), or app permissions.
+
+Let's start by checking your phone's MMS capability and APN settings. Please run these on your device and share the results:
+1) can_send_mms
+2) check_apn_settings
+
+Also, please confirm: when you try to send an MMS, do you get an error message? If yes, what does it say?
+[011] USER CALLS can_send_mms({})
+[012] TOOL->USER: Your messaging app cannot send MMS messages.
+[013] USER CALLS check_apn_settings({})
+[014] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[015] USER: The MMS test says I can’t send any MMS at all. When I try, it just says “Failed to send MMS”. No other details. The APN is set to “internet” with the MMSC URL http://mms.carrier.com/mms/wapenc.
+[016] AGENT: 
+
+Thanks for the details. Since your APN shows an MMSC URL is set, let's check a few other common causes for MMS failures.
+
+Please run these on your device and share the results:
+1) check_wifi_calling_status
+2) check_network_mode_preference
+3) check_app_permissions(app_name="messaging")
+
+Also, when you try to send an MMS, are you on Wi‑Fi or mobile data? And do regular SMS texts (without pictures) send successfully?
+[017] USER CALLS check_wifi_calling_status({})
+[018] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[019] USER CALLS check_network_mode_preference({})
+[020] TOOL->USER: Network Mode Preference: 2g_only
+[021] USER CALLS check_app_permissions({"app_name": "messaging"})
+[022] TOOL->USER: App 'messaging' has permission for: phone.
+[023] USER: Got it. The 2G‑only mode can block MMS, and the messaging app is missing the storage permission it needs to attach pictures.
+
+Let’s try these two steps, one at a time:
+
+1. **Switch the network mode to a faster option (LTE/4G).**  
+   - Open **Settings** → **Network & internet** → **Mobile network** → **Preferred network type** (or **Network mode**).  
+   - Change it from **2G only** to **LTE/4G** (or “4G/3G/2G auto”).  
+   - Save/confirm the change and let the phone reconnect.
+
+After you’ve done that, try sending an MMS again. Let me know if it goes through or if you still see the “Failed to send MMS” error. If it’s still not working, we’ll move on to granting the storage permission to the messaging app.
+[024] AGENT: 
+
+I understand you suspect 2G-only mode and missing storage permission. Let's verify the actual status on your device first before making changes.
+
+Please run these diagnostic checks on your phone and share the results:
+1) check_network_mode_preference
+2) check_app_permissions(app_name="messaging")
+3) check_wifi_calling_status
+
+Once I have these results, I'll guide you through the exact fix steps.
+[025] USER: Here are the current settings from my phone:
+
+- **Network mode preference:** 2g_only  
+- **Messaging app permissions:** only phone (no storage permission)  
+- **Wi‑Fi Calling status:** OFF  
+
+Let me know the next steps.
+[026] AGENT: 
+
+Perfect, thanks for confirming. I see two issues that will block MMS:
+- Network mode is set to 2g_only (MMS needs at least 3G, ideally 4G/5G)
+- Messaging app is missing the storage permission (required to attach pictures)
+
+Let's fix the network mode first. Please run this on your device:
+- set_network_mode_preference(mode="4g_5g_preferred")
+
+After you've done that, wait ~15 seconds for the network to reconnect, then try sending an MMS again. Let me know if it succeeds or if you still see "Failed to send MMS". If it still fails, we'll immediately grant the storage permission next.
+[027] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[028] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[029] USER: I’ve switched the network mode to 4G/5G preferred. Let me try sending an MMS now… 
+
+(Waiting a moment…) 
+
+It still says **“Failed to send MMS”**.
+[029] USER CALLS grant_app_permission({"app_name": "messaging", "permission": "storage"})
+[030] TOOL->USER: Success. Permission 'storage' granted to app 'messaging'.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[031] USER: Okay, I’ve given the messaging app storage permission. Please try sending that MMS again and let me know if it finally goes through or if you still get the “Failed to send MMS” error.
+[032] AGENT: 
+
+I see you've granted the storage permission, but we also need to change the network mode from 2g_only to allow 4G/5G. MMS won't work on 2G-only mode.
+
+Please run this on your device now:
+- set_network_mode_preference(mode="4g_5g_preferred")
+
+After you've done that, wait about 15 seconds for the network to reconnect, then try sending an MMS again. Let me know if it succeeds or if you still see "Failed to send MMS".
+[033] USER: I’ve already switched the network mode to 4G/5G preferred (the status bar now shows 5G with excellent signal). The storage permission is also granted. Could you try sending the MMS again and let me know if it finally works or if you still get the “Failed to send MMS” error?
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[034] AGENT: 
+
+I can't send MMS messages myself - you'll need to test sending an MMS on your device. Since you've now:
+- Changed network mode to 4G/5G preferred (showing 5G with excellent signal)
+- Granted storage permission to the messaging app
+
+Please try sending an MMS now on your phone. Let me know if it succeeds or if you still see "Failed to send MMS".
+
+If it still fails, we'll continue troubleshooting. Next, we can check:
+- Whether Wi‑Fi Calling might be interfering (even though it shows OFF, we can toggle it)
+- APN settings (reset to defaults if needed)
+- Data restrictions or VPN issues
+
+Please test and share the result.
+[035] USER: I understand your frustration, Priya. Let’s try toggling Wi‑Fi Calling off and on again, just in case it’s interfering, and then we’ll reset the APN settings to the carrier defaults.
+
+**Step 1 – Toggle Wi‑Fi Calling**
+1. Open **Settings** → **Network & internet** → **Wi‑Fi Calling**.  
+2. Turn it **OFF** (if it’s already off, turn it **ON**, wait a few seconds, then turn it **OFF** again).  
+3. Confirm the change.
+
+**Step 2 – Reset APN to default**
+1. Open **Settings** → **Network & internet** → **Mobile network** → **Advanced** → **Access Point Names**.  
+2. Tap the three‑dot menu (or **More**) and choose **Reset to default**.  
+3. Confirm the reset; the phone will reload the carrier’s default APN (including the correct MMSC URL).
+
+After you’ve done both steps, give the phone a quick 10‑second pause, then try sending an MMS again. Let me know if it finally goes through or if you still see the “Failed to send MMS” error. If it’s still not working, we’ll look at data‑restriction settings or a possible VPN conflict.
+[036] AGENT: 
+
+I understand you want to proceed with toggling Wi‑Fi Calling and resetting APN settings. Let me guide you through the exact device actions to perform.
+
+**Step 1 – Reset APN settings to carrier defaults**
+Please run this on your device:
+- reset_apn_settings
+
+**Step 2 – Reboot your device**
+After resetting APN, you must reboot for the changes to apply. Please run:
+- reboot_device
+
+**Step 3 – Test MMS**
+After your phone restarts, wait 1–2 minutes for the network to fully reconnect, then try sending an MMS again.
+
+Note: Since Wi‑Fi Calling is already OFF, we can skip toggling it for now. The APN reset + reboot is the critical fix for MMS issues.
+
+Please complete Steps 1 and 2, then let me know the result of Step 3 (whether the MMS sends successfully or still shows "Failed to send MMS").
+[037] USER CALLS reset_apn_settings({})
+[038] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[039] USER CALLS reboot_device({})
+[040] TOOL->USER: Resetting APN settings...
+Restarting network services...
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[041] USER: The phone has rebooted and the APN is back to the carrier defaults. I waited a couple of minutes for the network to settle and then tried sending an MMS again… it still shows **“Failed to send MMS.”**
+[042] AGENT: 
+
+Thanks for trying that. Since MMS still fails after the APN reset and reboot, let's verify a few more items that commonly block MMS.
+
+Please run these checks on your device and share the results:
+1) check_app_permissions(app_name="messaging") — I need to confirm both "storage" and "sms" permissions are granted.
+2) check_data_restriction_status — to see if Data Saver mode is ON.
+3) check_vpn_status — to see if a VPN is active.
+
+Once I have these results, I'll guide you through the exact fix.
+[043] USER CALLS check_app_permissions({"app_name": "messaging"})
+[044] TOOL->USER: App 'messaging' has permission for: storage, phone.
+[045] USER CALLS check_data_restriction_status({})
+[046] TOOL->USER: Data Saver mode is OFF.
+[047] USER CALLS check_vpn_status({})
+[048] TOOL->USER: VPN is turned OFF.
+[049] USER: The messaging app now has both **storage** and **phone** permissions, Data Saver is OFF, and there’s no VPN active. 
+
+Since we’ve verified the network mode, APN, permissions, Data Saver, and VPN, the remaining common cause is the carrier’s MMS service itself. I’ll need to open a service ticket with the carrier to investigate why MMS isn’t being delivered on your line. This may take a few hours, but we can also request a temporary fix or a callback.
+
+How would you like to proceed?
+[050] AGENT: 
+
+I notice you mentioned the messaging app has "storage" and "phone" permissions, but for MMS to work properly, the messaging app needs both "storage" AND "sms" permissions. The "phone" permission alone won't enable MMS functionality.
+
+Let's grant the "sms" permission to the messaging app and test again.
+
+Please run this on your device:
+- grant_app_permission(app_name="messaging", permission="sms")
+
+After you've granted the sms permission, wait a few seconds, then try sending an MMS again. Let me know if it succeeds or if you still see "Failed to send MMS".
+
+If it still fails after granting the sms permission, then we can proceed with escalating to a human agent for further investigation.
+[051] USER CALLS grant_app_permission({"app_name": "messaging", "permission": "sms"})
+[052] TOOL->USER: Success. Permission 'sms' granted to app 'messaging'.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[053] USER: I’ve granted the SMS permission to the messaging app. I’ll try sending an MMS now… 
+
+(Waiting a moment…) 
+
+It still says **“Failed to … M“​​​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​ ​​”  … … ………………………………………………​…​  … … …… … ​…​ ​… ​ … … ​ … ​ … ​ … … ​​ ​​ ​ ​ ​ ​ ​​ ​ ​ ​​ ​ ​ ​ ​​ ​ ​​ ​ ​​ ​ ​​...
+[054] AGENT CALLS transfer_to_human_agents({"summary": "Customer Priya Patil (line 555-123-2002, line ID L1002) cannot send MMS messages. All troubleshooting steps completed: network mode changed from 2g_only to 4g_5g_preferred, storage and sms permissions granted to messaging app, APN settings reset to carrier defaults, device rebooted, Wi-Fi Calling OFF, Data Saver OFF, no VPN active. MMS still fails with \"Failed to send MMS\" error. Service and mobile data working normally (calls and browsing work). Issue appears to be carrier MMS service related. Requires further investigation by technical support team."})
+[055] TOOL->AGENT: Transfer successful
+[056] AGENT: 
+
+YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[057] USER: ###TRANSFER###

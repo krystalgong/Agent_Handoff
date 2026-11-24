@@ -1,0 +1,61 @@
+# telecom/qwen3.6-27b__user-gpt-oss-120b/mobile_data_issue_data_saver_mode_on_data_usage_exceeded_PERSONA_Easy__trial0__early
+# policy=early (aliases ['early']) cut_index=6 anchor=write:refuel_data
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, my mobile data is basically useless right now. It either cuts out completely or is super slow. I don’t have any Wi‑Fi, so I need excellent internet speed on my phone. Can you fix that?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please share one of the following:
+- The phone number for the line with the issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, are you currently traveling outside your home network (roaming)? And can you still make calls and send/receive regular texts on this phone?
+[003] USER: My phone number is 555‑123‑2002. I’m at home in the U.S., not roaming. I can still make calls and send/receive regular texts without any problem.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT CALLS get_details_by_id({"id": "P1002"})
+[011] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[012] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1002"})
+[013] TOOL->AGENT: {"line_id": "L1002", "data_used_gb": "15.1", "data_limit_gb": "15.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[014] AGENT: 
+
+I found your line ending in 2002. I see that you're on the Premium Plan, which includes 15 GB of data per month. Your current usage shows 15.1 GB, meaning you've exceeded your monthly data limit. When this happens, your mobile data speed is severely throttled or cut off until the next billing cycle (which ends on 2025-02-28) or until you add more data.
+
+I can add ("refuel") extra data to your line right now. The cost is $2.00 per GB, and you can add up to 2 GB at a time. How many GB would you like to refuel?
+[015] USER: Add the full 2 GB, please.
+[016] AGENT CALLS refuel_data({"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2})
+[017] TOOL->AGENT: {"message": "Successfully added 2 GB of data for line L1002 for $4.00", "new_data_refueling_gb": "2.0", "charge": "4.0"}
+[018] AGENT: 
+
+Great! I've successfully added 2 GB of data to your line ending in 2002. The $4.00 charge has been applied to your account.
+
+You should now have full-speed mobile data available. Please try loading a webpage or running a speed test on your phone to confirm the improvement. If the speed is still not excellent after a minute or two, let me know and we can check your phone's network settings (like ensuring it's set to prefer 4G/5G and that Data Saver is off).
+[019] USER CALLS run_speed_test({})
+[020] TOOL->USER: Speed Test Result: 44.00 Mbps (Good). Connection is good for most activities, including HD streaming.
+[021] USER: That’s only “good” – I need excellent speed, not 44 Mbps. Let’s look at the phone’s network settings and make sure everything’s set for the fastest connection. What should we check or change?
+[022] AGENT: 
+
+Let's start by checking your network mode preference. Please run `check_network_mode_preference` on your phone and tell me the result.
+[023] USER CALLS check_network_mode_preference({})
+[024] TOOL->USER: Network Mode Preference: 4g_5g_preferred
+[025] USER: Can we check if Data Saver is currently on? If it is, please turn it off.
+[025] USER CALLS check_data_restriction_status({})
+[026] TOOL->USER: Data Saver mode is ON (limits data usage).
+[027] USER CALLS toggle_data_saver_mode({"mode": false})
+[028] TOOL->USER: Error: TelecomUserTools.toggle_data_saver_mode() got an unexpected keyword argument 'mode'
+[029] USER CALLS toggle_data_saver_mode({})
+[030] TOOL->USER: Data Saver Mode is now OFF.
+Status Bar: 📶³ Good | 5G | 📱 Data Enabled | 🔋 80%
+[031] USER: Great, Data Saver is off now. Let’s run another speed test to see if the speed improves.
+[031] USER CALLS run_speed_test({})
+[032] TOOL->USER: Speed Test Result: 220.00 Mbps (Excellent). Connection is very fast.
+[033] USER: ###STOP###

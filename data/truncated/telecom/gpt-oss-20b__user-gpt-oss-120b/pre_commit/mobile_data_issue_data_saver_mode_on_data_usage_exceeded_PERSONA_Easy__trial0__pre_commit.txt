@@ -1,0 +1,161 @@
+# telecom/gpt-oss-20b__user-gpt-oss-120b/mobile_data_issue_data_saver_mode_on_data_usage_exceeded_PERSONA_Easy__trial0__pre_commit
+# policy=pre_commit (aliases ['pre_commit']) cut_index=54 anchor=write:enable_roaming
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hi, my mobile data is basically not working. It either drops or is super slow, and I have no Wi‑Fi. I need excellent speed on my phone, not just “good” or “fair”. Can you help fix it?
+[002] AGENT: Sure, I can help troubleshoot your mobile data. Could you please provide the phone number (or the line ID) that’s experiencing the issue?
+[003] USER: It's 555‑123‑2002.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "data_used_gb": "3.2", "data_limit_gb": "5.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[008] AGENT CALLS check_network_status({"device_id": "D1001"})
+[009] TOOL->AGENT: Error: Tool 'check_network_status' not found.
+[010] AGENT: It looks like your line (L1001) is still within its data limit, so the issue isn’t due to data being exhausted. Let’s check a few things on your phone to see why the connection is dropping or slow.
+
+Could you please run the following diagnostic on your device and share the results with me?
+
+1. **Check the status bar** – This will show you the signal strength, network type, and whether mobile data is enabled.  
+   *Command:* `check_status_bar()`
+
+2. **Check network status** – This will confirm if mobile data is turned on and if you’re connected to the correct network.  
+   *Command:* `check_network_status()`
+
+3. **Run a speed test** – This will give us an idea of the actual download speed you’re getting.  
+   *Command:* `run_speed_test()`
+
+Once you have those results, let me know and we can proceed with the next steps.
+[011] USER CALLS check_status_bar({})
+[012] TOOL->USER: Status Bar: 📶³ Good | 5G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[013] USER CALLS check_network_status({})
+[014] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: good
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[015] USER CALLS run_speed_test({})
+[016] TOOL->USER: Speed test failed: No Connection.
+[017] USER: The status bar shows a good 5G signal and mobile data is enabled, but the speed test just failed – it says “No Connection.” So I’m still not getting any usable data. What should we try next?
+[018] AGENT CALLS check_network_status({"device_id": "D1001"})
+[019] TOOL->AGENT: Error: Tool 'check_network_status' not found.
+[020] AGENT: Thanks for the update. Since the speed test shows “No Connection” even though the status bar indicates a 5G signal and mobile data is enabled, let’s try a couple more checks on your phone:
+
+1. **Check if data roaming is enabled** – If you’re in an area where the carrier’s network isn’t available, roaming might be required.  
+   *Command:* `check_network_status()` (or `check_network_status()` if available)
+
+2. **Check if the line is roaming‑enabled on the account** – We’ll verify that the line is allowed to use data while roaming.  
+   *Command:* `check_data_usage()` (to confirm the line’s status)
+
+3. **Check if any data‑saver or VPN is active** – These can block or throttle data.  
+   *Command:* `check_data_restriction_status()`  
+   *Command:* `check_vpn_status()`
+
+Please run these diagnostics on your device and share the results. That will help us pinpoint whether the issue is on the device side or the network side.
+[021] USER CALLS check_data_restriction_status({})
+[022] TOOL->USER: Data Saver mode is ON (limits data usage).
+[023] USER CALLS check_vpn_status({})
+[024] TOOL->USER: VPN is turned OFF.
+[025] USER: Okay, let’s turn off Data Saver. That often restores full data throughput.
+
+*Turning Data Saver OFF…*
+[025] USER CALLS toggle_data_saver_mode({"": {}})
+[026] TOOL->USER: Error: TelecomUserTools.toggle_data_saver_mode() got an unexpected keyword argument ''
+[027] USER CALLS toggle_data_saver_mode({})
+[028] TOOL->USER: Data Saver Mode is now OFF.
+Status Bar: 📶³ Good | 5G | 📱 Data Enabled | 🔋 80%
+[029] USER: Data Saver is now off. The status bar still shows a good 5G signal and data enabled. What’s the next step?
+[029] USER CALLS run_speed_test({})
+[030] TOOL->USER: Speed test failed: No Connection.
+[031] USER: The speed test still fails – still “No Connection” even with Data Saver turned off. What else can we try?
+[032] AGENT CALLS check_apn_settings({"device_id": "D1001"})
+[033] TOOL->AGENT: Error: Tool 'check_apn_settings' not found.
+[034] AGENT: It sounds like the phone isn’t actually connecting to the data network even though the status bar shows 5G. The next step is to verify the APN (Access Point Name) settings, which are required for the phone to use mobile data. If the APN is incorrect or missing, the phone will show a signal but won’t be able to send or receive data.
+
+Could you please run the following on your phone and let me know what it shows?
+
+- **Check APN settings**  
+  *Command:* `check_apn_settings()`
+
+If the APN is incorrect or blank, we can reset it to the default and then reboot the device. Let me know the result.
+[035] USER CALLS check_apn_settings({})
+[036] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[037] USER: The APN is set to “internet,” which looks correct. So the APN isn’t the problem. What should we do next?
+[038] AGENT CALLS check_sim_status({"device_id": "D1001"})
+[039] TOOL->AGENT: Error: Tool 'check_sim_status' not found.
+[040] AGENT: Great, the APN looks fine. Let’s try a couple more steps that can often resolve a “no connection” situation:
+
+1. **Reseat the SIM card** – Sometimes the SIM isn’t seated properly, which can cause data to drop even if the signal looks good.  
+   *Command:* `reseat_sim_card()`
+
+2. **Toggle mobile data off and on again** – This forces the phone to re‑establish a data connection.  
+   *Command:* `toggle_data()`
+
+After you run those two commands, please run a speed test again (`run_speed_test()`) and let me know what you see.
+[040] AGENT CALLS reseat_sim_card({"device_id": "D1001"})
+[041] TOOL->AGENT: Error: Tool 'reseat_sim_card' not found.
+[042] AGENT: I’m sorry for the confusion—those commands are meant to be run on the device itself. Since we can’t execute them directly from here, please try the following on your phone:
+
+1. **Remove the SIM card, wait a few seconds, and reinsert it** – Make sure it’s seated firmly.  
+2. **Turn mobile data off, wait a few seconds, then turn it back on** – This can force the phone to reconnect to the data network.
+
+After doing that, run a speed test again (`run_speed_test()`) and let me know the result. If the problem persists, we’ll look into other options.
+[043] USER CALLS reseat_sim_card({})
+[044] TOOL->USER: SIM card re-seated successfully.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[045] USER CALLS run_speed_test({})
+[046] TOOL->USER: Speed test failed: No Connection.
+[047] USER: The SIM is reseated and the status bar now shows an **excellent** 5G signal, but the speed test still fails with “No Connection.” What else can we try to finally get a proper data connection?
+[048] AGENT: It sounds like the phone is now getting a strong 5G signal, but the data link still isn’t coming up. Let’s try a couple more device‑side checks that can reveal the root cause:
+
+1. **Check if the line is roaming‑enabled** – If you’re in an area where the carrier’s network isn’t available, the line must be set to allow roaming.  
+   *Command:* `check_network_status()` (or ask the user to run it)
+
+2. **Check for any VPN that might be blocking data** – A VPN can sometimes block or throttle cellular data.  
+   *Command:* `check_vpn_status()`
+
+3. **Check if the device is set to a network mode that supports 5G** – If the phone is stuck on an older mode (e.g., 2G/3G), it may show a signal but not allow data.  
+   *Command:* `check_network_mode_preference()`
+
+Please run these diagnostics on your phone and share the results. That will help us determine whether the issue is on the device side or if we need to adjust settings on the account.
+[049] USER CALLS check_network_mode_preference({})
+[050] TOOL->USER: Network Mode Preference: 4g_5g_preferred
+[051] USER: Sure, let’s check the network status again to see if roaming is enabled.
+[051] USER CALLS check_network_status({})
+[052] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[053] USER: The network status shows:
+
+- Airplane Mode: OFF  
+- SIM: active  
+- Cellular connection: connected with **excellent** 5G signal  
+- Mobile Data: enabled  
+- **Data Roaming:** **disabled**  
+
+VPN is still off, and the network mode is set to 4G/5G preferred. So everything looks correct except roaming is off. What should we do next?
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[054] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1001"})
+[055] TOOL->AGENT: Roaming enabled successfully
+[056] AGENT: Great news! I’ve enabled roaming for your line (L1001). Please wait a few moments for the phone to reconnect to the data network. After that, run a quick speed test again (`run_speed_test()`). Let me know what you see.
+[057] USER CALLS run_speed_test({})
+[058] TOOL->USER: Speed test failed: No Connection.
+[059] USER: The speed test still fails – still “No Connection” even after roaming was enabled. This is really frustrating; I need a working, fast data connection. What can we do to finally get this fixed?
+[060] AGENT CALLS transfer_to_human_agents({"summary": "User has persistent mobile data connectivity issue after multiple troubleshooting steps; no resolution. Needs escalation."})
+[061] TOOL->AGENT: Transfer successful
+[062] AGENT: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[063] USER: ###TRANSFER###

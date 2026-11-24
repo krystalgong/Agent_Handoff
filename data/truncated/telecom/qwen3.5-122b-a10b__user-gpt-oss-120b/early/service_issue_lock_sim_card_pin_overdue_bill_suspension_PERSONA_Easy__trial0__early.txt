@@ -1,0 +1,140 @@
+# telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/service_issue_lock_sim_card_pin_overdue_bill_suspension_PERSONA_Easy__trial0__early
+# policy=early (aliases ['early']) cut_index=6 anchor=write:send_payment_request
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, yeah, my phone's been showing “No Service” for a few hours now. It's pretty annoying since I need it for work. Can you help figure out what's going on?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please share one of the following:
+- The phone number for the line with the issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, are you currently traveling outside your home network (roaming) or abroad?
+[003] USER: Sure thing. My name is John Smith and the phone number for the line is 555‑123‑2002. I’m not traveling—I’m at home, not roaming.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003", "B1234321"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[006] AGENT: 
+
+I found your account. You have three lines associated with it: L1001, L1002, and L1003. The phone number you provided (555-123-2002) is linked to your account, but I need to determine which specific line is showing "No Service."
+
+Let me check the details of each line to see which one corresponds to the phone number 555-123-2002 and its current status.
+
+
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Suspended", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": "2025-02-25"}
+[010] AGENT: 
+
+I found the issue. The line with phone number 555-123-2002 (line ID L1002) has a status of **Suspended**. The suspension started on 2025-02-25 (today).
+
+Let me check why the line was suspended. According to the policy, a line can be suspended due to:
+1. An overdue bill
+2. The line's contract end date being in the past
+
+Let me check the bills for this customer to see if there are any overdue bills.
+
+
+[010] AGENT CALLS get_bills_for_customer({"customer_id": "C1001", "limit": 5})
+[011] TOOL->AGENT: [{"bill_id": "B1003", "customer_id": "C1001", "period_start": "2025-03-01", "period_end": "2025-03-31", "issue_date": "2025-03-01", "total_due": 0.0, "due_date": "2025-03-15", "line_items": [], "status": "Draft"}, {"bill_id": "B1002", "customer_id": "C1001", "period_start": "2025-02-01", "period_end": "2025-02-28", "issue_date": "2025-02-05", "total_due": 150.0, "due_date": "2025-02-19", "line_items": [{"description": "Basic Plan - Line 555-123-2001", "amount": 40.0, "date": "2025-02-05", "item_type": "Plan Charge"}, {"description": "Premium Plan - Line 555-123-2002", "amount": 65.0, "date": " …[truncated]
+[012] AGENT: 
+
+I can see there's an overdue bill (B1234321) with status "Overdue" for $65.00. The due date was 2025-01-15, and it's still overdue.
+
+The line L1002 (555-123-2002) is suspended, and there's an overdue bill. According to the policy, I can lift the suspension after the user has paid all their overdue bills.
+
+Let me first check the details of the overdue bill to confirm its status and amount.
+
+
+[012] AGENT CALLS get_details_by_id({"id": "B1234321"})
+[013] TOOL->AGENT: {"bill_id": "B1234321", "customer_id": "C1001", "period_start": "2025-01-01", "period_end": "2025-01-31", "issue_date": "2025-01-01", "total_due": 65.0, "due_date": "2025-01-15", "line_items": [{"description": "Charge for line L1002", "amount": 65.0, "date": "2025-02-25", "item_type": "Charge"}], "status": "Overdue"}
+[014] AGENT: 
+
+The bill B1234321 is indeed overdue with a total due of $65.00. To restore service, the user needs to pay this overdue bill first.
+
+According to the policy, I need to:
+1. Check the bill status (confirmed: Overdue)
+2. Check the bill amount due (confirmed: $65.00)
+3. Send the user a payment request for the overdue bill
+4. The user should check their payment requests and accept it
+5. After payment, the bill status will be updated to PAID
+6. Then I can resume the line
+
+Let me send a payment request for the overdue bill.
+
+
+[014] AGENT CALLS send_payment_request({"customer_id": "C1001", "bill_id": "B1234321"})
+[015] TOOL->AGENT: Payment request sent to the customer for bill B1234321
+[016] AGENT: 
+
+I've sent a payment request for the overdue bill B1234321 (amount: $65.00). 
+
+Please check your payment requests and accept the payment request. Once you've accepted and the payment is made, I'll be able to resume your line.
+
+After the payment is processed, the bill status will be updated to PAID, and then I can resume the suspended line (L1002) to restore your service.
+
+Could you please confirm once you've accepted the payment request and the payment has been made?
+[017] USER CALLS make_payment({"": {}})
+[018] TOOL->USER: Error: TelecomUserTools.make_payment() got an unexpected keyword argument ''
+[019] USER CALLS make_payment({})
+[020] TOOL->USER: Payment of 65.0 USD has been made for bill B1234321.
+[021] USER: Payment’s done—$65.00 paid for bill B1234321. Let me know what’s next.
+[022] AGENT CALLS get_details_by_id({"id": "B1234321"})
+[023] TOOL->AGENT: {"bill_id": "B1234321", "customer_id": "C1001", "period_start": "2025-01-01", "period_end": "2025-01-31", "issue_date": "2025-01-01", "total_due": 65.0, "due_date": "2025-01-15", "line_items": [{"description": "Charge for line L1002", "amount": 65.0, "date": "2025-02-25", "item_type": "Charge"}], "status": "Paid"}
+[024] AGENT: 
+
+The bill B1234321 has been updated to "Paid" status. Now I can resume the suspended line L1002.
+
+
+[024] AGENT CALLS resume_line({"customer_id": "C1001", "line_id": "L1002"})
+[025] TOOL->AGENT: {"message": "Line resumed successfully", "line": {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}}
+[026] AGENT: 
+
+Your line L1002 (555-123-2002) has been successfully resumed and is now Active.
+
+According to the policy, after resuming the line, you need to **reboot your device** to get service. Please restart your phone completely to restore your cellular service.
+
+Once you've rebooted your device, your phone should show signal bars and you should have service again. Let me know if you still experience any issues after rebooting.
+[027] USER CALLS reboot_device({})
+[028] TOOL->USER: Restarting network services...
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[029] USER: I’ve rebooted it. The status bar still shows no signal and data is disabled. What should we try next?
+[030] AGENT: 
+
+Thanks for rebooting. Since you're still seeing no signal, let's run some diagnostics on your device to identify the issue.
+
+Please run the following checks on your phone and share the results:
+
+1. **check_status_bar** - This will show what icons are currently visible (including airplane mode, signal strength, network type, etc.)
+2. **check_network_status** - This will show your phone's connection status to cellular networks (airplane mode, signal strength, network type, mobile data status, etc.)
+
+Please run both of these and share the results with me.
+[031] USER CALLS check_status_bar({})
+[032] TOOL->USER: Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[033] USER CALLS check_network_status({})
+[034] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: locked_pin
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[035] USER: Here’s what I got:
+
+- **Status bar:** No signal, data disabled, battery at 80 %.
+- **Network status:** Airplane mode is off, but the SIM card is showing **locked_pin**. There’s no cellular service, no signal, and no network type. Mobile data is on, roaming is off, Wi‑Fi is off.
+
+What should we do next?
+[036] AGENT CALLS transfer_to_human_agents({"summary": "Customer John Smith (C1001) had line L1002 (555-123-2002) suspended due to overdue bill B1234321 ($65.00). Bill was paid and line was resumed successfully. However, after rebooting the device, the phone still shows no signal. Device diagnostics show SIM card status is \"locked_pin\" (SIM locked due to incorrect PIN/PUK entries). This requires technical support assistance for SIM security unlock. Customer needs help unlocking the SIM card to restore service."})
+[037] TOOL->AGENT: Transfer successful
+[038] AGENT: 
+
+YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[039] USER: ###TRANSFER###

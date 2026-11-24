@@ -1,0 +1,159 @@
+# telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/service_issue_break_apn_settings_lock_sim_card_pin_overdue_bill_suspen_001509baa6__trial0__pre_commit
+# policy=pre_commit (aliases ['pre_commit']) cut_index=16 anchor=write:send_payment_request
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hi, my phone’s been showing “No Service” for the past few hours. I need it back to normal.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please share one of the following:
+- The phone number for the line with the issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, are you currently traveling outside your home network (roaming)? And when did the "No Service" message first appear?
+[003] USER: My name is Priya Patil and the phone number is 555‑123‑2002. I’m not roaming—I’m at home. The “No Service” message started a few hours ago, this morning.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Priya Patil", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003", "B1234321"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT: 
+
+I found your account. You have three lines associated with it: L1001, L1002, and L1003. Which line is showing "No Service"? Is it the one with phone number 555-123-2002, or a different one?
+
+Also, to help troubleshoot, I'll need you to check your phone's status. Can you please run `check_status_bar()` on your phone and tell me what it shows?
+[007] USER CALLS check_status_bar({})
+[008] TOOL->USER: Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[009] USER: Okay, let’s try to get the signal back. Could you please toggle the mobile data back on? If that doesn’t work, we can also try toggling Airplane Mode on and off. Let me know which you’d like to try first.
+[010] AGENT CALLS get_details_by_id({"id": "L1001"})
+[011] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[012] AGENT CALLS get_details_by_id({"id": "L1002"})
+[013] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Suspended", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": "2025-02-25"}
+[014] AGENT: 
+
+I found the issue. The line with phone number 555-123-2002 (line ID L1002) is currently **Suspended**. The suspension started today (2025-02-25).
+
+Before I can resume the line, I need to check if there are any overdue bills that might be causing the suspension. Let me check your bills.
+
+
+[014] AGENT CALLS get_bills_for_customer({"customer_id": "C1001", "limit": 5})
+[015] TOOL->AGENT: [{"bill_id": "B1003", "customer_id": "C1001", "period_start": "2025-03-01", "period_end": "2025-03-31", "issue_date": "2025-03-01", "total_due": 0.0, "due_date": "2025-03-15", "line_items": [], "status": "Draft"}, {"bill_id": "B1002", "customer_id": "C1001", "period_start": "2025-02-01", "period_end": "2025-02-28", "issue_date": "2025-02-05", "total_due": 150.0, "due_date": "2025-02-19", "line_items": [{"description": "Basic Plan - Line 555-123-2001", "amount": 40.0, "date": "2025-02-05", "item_type": "Plan Charge"}, {"description": "Premium Plan - Line 555-123-2002", "amount": 65.0, "date": " …[truncated]
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[016] AGENT: 
+
+I see there's an overdue bill (B1234321) with status "Overdue" for $65.00. This is likely why the line was suspended.
+
+According to the policy, I can resume a suspended line after the user has paid all their overdue bills. However, I need to first send a payment request for the overdue bill, and then the user needs to accept and make the payment.
+
+Let me send a payment request for the overdue bill B1234321.
+
+
+[016] AGENT CALLS send_payment_request({"customer_id": "C1001", "bill_id": "B1234321"})
+[017] TOOL->AGENT: Payment request sent to the customer for bill B1234321
+[018] AGENT CALLS get_details_by_id({"id": "B1234321"})
+[019] TOOL->AGENT: {"bill_id": "B1234321", "customer_id": "C1001", "period_start": "2025-01-01", "period_end": "2025-01-31", "issue_date": "2025-01-01", "total_due": 65.0, "due_date": "2025-01-15", "line_items": [{"description": "Charge for line L1002", "amount": 65.0, "date": "2025-02-25", "item_type": "Charge"}], "status": "Awaiting Payment"}
+[020] AGENT: 
+
+I've sent a payment request for the overdue bill B1234321 (amount: $65.00). The bill status is now "Awaiting Payment".
+
+Please check your payment requests and accept the payment request. Once you've accepted and made the payment, let me know, and I'll resume the line for you.
+
+After the payment is made and the bill status is updated to "Paid", I'll be able to resume the suspended line (L1002).
+[021] USER CALLS check_payment_request({})
+[022] TOOL->USER: You have a payment request for bill B1234321 of 65.0 USD.
+[023] USER CALLS make_payment({})
+[024] TOOL->USER: Payment of 65.0 USD has been made for bill B1234321.
+[025] USER: Payment’s done. Let me know what to do next.
+[025] USER CALLS check_status_bar({})
+[026] TOOL->USER: Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[027] USER: Let’s try toggling Airplane Mode on for a few seconds and then back off. That usually forces the phone to reconnect to the network. Could you turn Airplane Mode on, wait a moment, and then turn it off?
+[028] AGENT: 
+
+I can guide you through toggling Airplane Mode on your device. Please follow these steps:
+
+1. **Turn Airplane Mode ON**: Use the `toggle_airplane_mode()` action on your phone.
+2. **Wait a few seconds** (about 5-10 seconds).
+3. **Turn Airplane Mode OFF**: Use the `toggle_airplane_mode()` action again to turn it off.
+
+After you've done this, please let me know what happens. You can also check your status bar by running `check_status_bar()` to see if you now have signal.
+
+However, I should mention that your line (555-123-2002) is currently **suspended** due to an overdue bill. Even if Airplane Mode toggling helps, the line won't fully work until the suspension is lifted. 
+
+I've already sent a payment request for the overdue bill ($65.00). Once you accept and pay that bill, I can resume the line for you. After the line is resumed, you may need to reboot your device to get service back.
+
+Please go ahead and toggle Airplane Mode now, and let me know the result. Also, have you accepted the payment request for the overdue bill?
+[029] USER CALLS toggle_airplane_mode({})
+[030] TOOL->USER: Airplane Mode is now ON.
+Status Bar: ✈️ Airplane Mode | 🔋 80%
+[031] USER CALLS toggle_airplane_mode({})
+[032] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[033] USER: I’ve turned Airplane Mode on and then off again. The status bar still shows “No Signal” and data is still disabled. The payment for the overdue bill has already been made. What should we try next?
+[034] AGENT CALLS get_details_by_id({"id": "B1234321"})
+[035] TOOL->AGENT: {"bill_id": "B1234321", "customer_id": "C1001", "period_start": "2025-01-01", "period_end": "2025-01-31", "issue_date": "2025-01-01", "total_due": 65.0, "due_date": "2025-01-15", "line_items": [{"description": "Charge for line L1002", "amount": 65.0, "date": "2025-02-25", "item_type": "Charge"}], "status": "Paid"}
+[036] AGENT: 
+
+Great! The bill B1234321 is now showing as "Paid". Now I can resume the suspended line (L1002) for you.
+
+
+[036] AGENT CALLS resume_line({"customer_id": "C1001", "line_id": "L1002"})
+[037] TOOL->AGENT: {"message": "Line resumed successfully", "line": {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}}
+[038] AGENT: 
+
+Perfect! Your line (555-123-2002) has been successfully resumed and is now active.
+
+According to the policy, after resuming a line, you need to **reboot your device** to get service back. Please use the `reboot_device()` action on your phone to restart it completely.
+
+After the reboot, please check your status bar by running `check_status_bar()` to see if you now have signal. Let me know what you see.
+[039] USER CALLS reboot_device({})
+[040] TOOL->USER: Restarting network services...
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[041] USER: Alright, let’s try a few more things:
+
+1. **Turn mobile data back on** – sometimes the data toggle stays off after a reboot.  
+2. **Force a network‑mode refresh** – set the preferred network mode to LTE/4G (or 5G if your phone supports it) and then back to “Automatic”.  
+3. **If that still doesn’t work, we can reset the network settings** (which clears any cached carrier info) and then restart again.
+
+Which of those would you like me to do first? (I can only run one action at a time.)
+[042] AGENT: 
+
+I think there might be some confusion about the roles. I'm the agent guiding you, and you need to perform the actions on your device.
+
+Since we just resumed your line, the first step is to **reboot your device** (if you haven't already). Please use the `reboot_device()` action on your phone to restart it completely.
+
+After the reboot, please run `check_status_bar()` and tell me what it shows. This will help us see if you now have signal and what the current state is.
+
+Once we have that information, we can proceed with the next steps (like turning mobile data on, adjusting network mode, etc.) if needed.
+
+Please go ahead and reboot your device now, then check the status bar and let me know the results.
+[043] USER CALLS reboot_device({})
+[044] TOOL->USER: Restarting network services...
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[045] USER: The phone’s still showing “No Signal / Data Disabled / Battery 80%”. It looks like the reboot — still no service. What’s next?
+[046] AGENT: 
+
+Thanks for checking. Since the line is now active on our end but you're still showing "No Signal", let's check the SIM card status next.
+
+Please run `check_sim_status()` on your phone and tell me what it shows. This will tell us if the SIM card is active, missing, or locked.
+[047] USER CALLS check_sim_status({})
+[048] TOOL->USER: No SIM card detected in the phone.
+[049] USER: The SIM‑card check says there’s **no SIM card detected**. That explains why I’m still getting “No Signal”. What should I do next?
+[050] AGENT: 
+
+The SIM card is showing as missing, which explains the "No Signal" issue. Let's try reseating the SIM card to ensure it's properly connected.
+
+Please use the `reseat_sim_card()` action on your phone. This simulates removing and reinserting your SIM card, which can help resolve recognition issues.
+
+After you've done that, please run `check_sim_status()` again and let me know what it shows.
+[051] USER CALLS reseat_sim_card({})
+[052] TOOL->USER: SIM card re-seated successfully.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[053] USER CALLS check_sim_status({})
+[054] TOOL->USER: The SIM card is locked with a PIN code.
+[055] USER: The SIM is now detected but it’s locked with a PIN code. I don’t know the PIN. What can I do?
+[056] AGENT CALLS transfer_to_human_agents({"summary": "Customer Priya Patil (C1001) has line L1002 (555-123-2002) that was suspended due to overdue bill B1234321 ($65). Bill has been paid and line has been resumed successfully. However, after rebooting the device, the SIM card was not detected initially. After reseating the SIM card, it is now detected but locked with a PIN code. Customer does not know the PIN. Requires technical support assistance for SIM security (PIN/PUK code recovery). Line status is now Active but service is unavailable due to SIM lock."})
+[057] TOOL->AGENT: Transfer successful
+[058] AGENT: 
+
+YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[059] USER: ###TRANSFER###

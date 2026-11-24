@@ -1,0 +1,86 @@
+# telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_airplane_mode_on_bad_network_preference_bad_wifi_calling_dat_c3b9d59cef__trial0__early
+# policy=early (aliases ['early']) cut_index=12 anchor=write:enable_roaming
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m having trouble sending MMS messages. It’s been not working for a few hours, and I need to get it fixed. I’m currently abroad in France.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) Are you currently in France right now?
+2) Can you use mobile data (browse the web) on that phone without Wi‑Fi?
+3) Do you see a roaming indicator like "R" or your carrier name with a roaming symbol on the status bar?
+[003] USER CALLS check_status_bar({})
+[004] TOOL->USER: Status Bar: ✈️ Airplane Mode | 🔋 80%
+[005] USER CALLS check_network_status({})
+[006] TOOL->USER: Airplane Mode: ON
+SIM Card Status: missing
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[007] USER: 1) Yes, I’m in France.  
+2) I can’t browse – mobile data isn’t working.  
+3) The status bar shows the airplane‑mode icon, and there’s no roaming indicator.
+[008] AGENT: 
+
+Please provide the phone number for the line you're having trouble with so I can look up your account.
+
+In the meantime, since your status bar shows the airplane mode icon, please turn Airplane Mode OFF using the `toggle_airplane_mode` action on your device. Airplane Mode blocks all cellular service and mobile data, which are required for MMS to work.
+[009] USER CALLS toggle_airplane_mode({})
+[010] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[011] USER: Okay, I’ve turned Airplane Mode off. The status bar now shows no signal and data disabled. My phone number is 555‑123‑2002.
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[012] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[013] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[014] AGENT CALLS get_details_by_id({"id": "L1001"})
+[015] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[016] AGENT CALLS get_details_by_id({"id": "L1002"})
+[017] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[018] AGENT CALLS get_details_by_id({"id": "P1002"})
+[019] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[020] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[021] TOOL->AGENT: Roaming enabled successfully
+[022] AGENT: 
+
+I’ve enabled international roaming on your line. However, I see you’ve used 15.1 GB this month, but your Premium Plan includes only 15 GB. When you exceed your monthly limit, mobile data (and thus MMS) is blocked.
+
+To restore your data connection, I can add extra data (“refuel”) at **$2/GB**. The maximum allowed per cycle is 2 GB. How many GB would you like to add?
+
+While we sort that out, since you’re in France, please also turn ON mobile data and data roaming on your phone using these actions:
+- `toggle_data` (to enable mobile data)
+- `toggle_roaming` (to enable data roaming on the device)
+
+Once you confirm the refuel amount, I’ll apply it and we’ll test your connection and MMS.
+[023] USER CALLS toggle_data({})
+[024] TOOL->USER: Mobile Data is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[025] USER CALLS toggle_roaming({})
+[026] TOOL->USER: Data Roaming is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[027] USER: I’m not looking to change my plan, and I’d rather not add extra data if there’s another way to get MMS working. Can you tell me if it’s possible to unblock the data without refueling, or do I have to purchase the extra GB? Also, could you please turn mobile data and data roaming back ON? (I think the last toggles turned them OFF.)
+[028] AGENT: 
+
+I cannot directly toggle settings on your phone; you'll need to run `toggle_data` and `toggle_roaming` on your device yourself.
+
+Regarding your data: Your line has used 15.1 GB this month, but your Premium Plan includes only 15 GB. When you exceed your monthly limit, the carrier automatically blocks mobile data. The only ways to restore data are to **refuel** (add extra GB) or **change to a plan with more data**. There is no other way to unblock it.
+
+If you'd like to refuel, the cost is **$2/GB**, and the maximum allowed per cycle is **2 GB**. How many GB would you like to add? Once I apply it, you can run `toggle_data` and `toggle_roaming` on your phone, and MMS should start working.
+[029] USER: I understand, but I really don’t want to pay extra or switch plans. I’ve already tried turning Airplane Mode off and the data toggles didn’t help because the carrier has blocked it. Is there any way you can unblock the data on your end without refueling, or at least get a temporary lift on the block? If not, I need to speak to a supervisor who can handle this without extra charges.
+[030] AGENT CALLS transfer_to_human_agents({"summary": "Customer is abroad in France and unable to send MMS due to blocked mobile data. I enabled international roaming on line L1002, but the customer has exceeded their monthly data limit (15.1 GB used vs 15 GB limit on Premium Plan), which automatically blocks data connectivity. The customer refuses to refuel data ($2/GB) or change plans, and is requesting a temporary data unblock or supervisor assistance. Requires human agent for policy exception."})
+[031] TOOL->AGENT: Transfer successful
+[032] AGENT: 
+
+YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[033] USER: ###TRANSFER###

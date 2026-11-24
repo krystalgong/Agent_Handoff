@@ -1,0 +1,92 @@
+# Model registry. `llm` is the LiteLLM model string passed to tau2; `args` go to litellm.completion.
+# OPEN-WEIGHTS ONLY (project decision 2026-11-21: no paid APIs).
+# provider: vllm (Zaratan, OpenAI-compatible server on localhost) | ollama (local workstation)
+# See docs/MODELS.md for why each model is here.
+
+models:
+  # ---------------- tier M / strong open (Zaratan vLLM) ----------------
+  qwen3.6-27b:
+    provider: vllm
+    port: 8010
+    hf_repo: Qwen/Qwen3.6-27B
+    llm: hosted_vllm/Qwen/Qwen3.6-27B
+    args: {temperature: 0.0, api_base: "http://localhost:8010/v1"}
+    vllm_flags: '--enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --max-model-len 65536 --gdn-prefill-backend triton --language-model-only --max-num-seqs 64'
+    gpus: 1
+    tier: M
+  gpt-oss-120b:
+    provider: vllm
+    port: 8020
+    hf_repo: openai/gpt-oss-120b
+    llm: hosted_vllm/openai/gpt-oss-120b
+    args: {temperature: 0.0, api_base: "http://localhost:8020/v1", reasoning_effort: low}
+    vllm_flags: "--enable-auto-tool-choice --tool-call-parser openai --max-model-len 32768 --gpu-memory-utilization 0.95 --max-num-batched-tokens 4096 --max-num-seqs 32"   # 65.8 GiB weights: 64k ctx @0.90 left only 1 GiB KV (job 24193650)
+    gpus: 1
+    tier: user-sim + judge (fixed for all runs)
+  qwen3.5-122b-a10b:
+    provider: vllm
+    port: 8030
+    hf_repo: Qwen/Qwen3.5-122B-A10B-FP8
+    llm: hosted_vllm/Qwen/Qwen3.5-122B-A10B-FP8
+    args: {temperature: 0.0, api_base: "http://localhost:8030/v1"}
+    vllm_flags: '--enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3 --max-model-len 65536 --gdn-prefill-backend triton --language-model-only --max-num-seqs 64 --moe-backend triton'
+    gpus: 2
+    tier: S-open (strongest agent)
+
+  glm-4.7-flash:                 # 4th agent, different model family (Zhipu/Z.ai), 31B MoE (~3B active)
+    provider: vllm
+    port: 8060
+    hf_repo: zai-org/GLM-4.7-Flash
+    overlay: tf5                 # transformers 5.24 / hub 2.4 / tokenizers 0.23 (glm4_moe_lite); built 2026-11-21
+    llm: hosted_vllm/zai-org/GLM-4.7-Flash
+    args: {temperature: 0.0, max_tokens: 16384, api_base: "http://localhost:8060/v1"}   # model card's tau2 settings
+    vllm_flags: "--enable-auto-tool-choice --tool-call-parser glm47 --reasoning-parser glm45 --max-model-len 65536 --max-num-seqs 64 --moe-backend triton"   # auto picked FlashInfer CUTLASS MoE -> JIT build needs nvcc (job 24195733)
+    gpus: 1
+    tier: M (2nd family)
+
+  # ---------------- tier W: weak / small ----------------
+  gpt-oss-20b:
+    provider: vllm
+    port: 8040
+    hf_repo: openai/gpt-oss-20b
+    llm: hosted_vllm/openai/gpt-oss-20b
+    args: {temperature: 0.0, api_base: "http://localhost:8040/v1", reasoning_effort: low}
+    vllm_flags: "--enable-auto-tool-choice --tool-call-parser openai --max-model-len 65536"
+    gpus: 1
+    tier: W
+  gemma-4-e4b:
+    provider: vllm
+    port: 8050
+    hf_repo: google/gemma-4-E4B-it
+    llm: hosted_vllm/google/gemma-4-E4B-it
+    args: {temperature: 0.0, api_base: "http://localhost:8050/v1"}
+    vllm_flags: "--enable-auto-tool-choice --tool-call-parser gemma4 --max-model-len 65536"   # parser flag unverified
+    gpus: 1
+    tier: W-
+
+  # ---------------- local workstation (RTX 5080, smoke tests only) ----------------
+  qwen2.5-72b-awq:               # SMOKE TESTS ONLY (midterm model, already downloaded in gonglc's handoff_72b): one
+    provider: vllm               # server on 1 GPU plays Agent B, the customer and the judge -> pipeline check, not a result
+    port: 8070
+    hf_repo: Qwen/Qwen2.5-72B-Instruct-AWQ
+    llm: hosted_vllm/Qwen/Qwen2.5-72B-Instruct-AWQ
+    args: {temperature: 0.0, api_base: "http://localhost:8070/v1"}
+    vllm_flags: "--quantization awq_marlin --max-model-len 32768 --enable-auto-tool-choice --tool-call-parser hermes"
+    gpus: 1
+    tier: smoke
+
+  local-qwen3-14b:
+    provider: ollama
+    llm: ollama_chat/qwen3:14b
+    args: {temperature: 0.0}
+    tier: smoke
+  local-gpt-oss-20b:
+    provider: ollama
+    llm: ollama_chat/gpt-oss:20b
+    args: {temperature: 0.0}
+    tier: smoke
+  local-gemma4-12b:
+    provider: ollama
+    llm: ollama_chat/gemma4:12b
+    args: {temperature: 0.0}
+    tier: smoke

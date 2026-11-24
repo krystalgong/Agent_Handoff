@@ -1,0 +1,201 @@
+# telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mobile_data_issue_bad_network_preference_data_mode_off_data_saver_mode_e302531b58__trial0__mid
+# policy=mid (aliases ['mid']) cut_index=8 anchor=write:enable_roaming
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, thanks. I'm having trouble with my mobile data. It keeps cutting out or is super slow, and I’m abroad in France. I need a solid, fast connection—nothing less than excellent speed. I don’t have Wi‑Fi, so I’m relying on the cellular data. Can you help sort this out?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line that's having issues, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) On your phone, is Data Roaming turned ON in settings?
+2) Do you see any error message when mobile data fails, or does it just time out?
+3) Are you currently in France right now, and is this line the one you're using there?
+[003] USER: Sure thing.  
+
+- Name: Mamadou Diallo  
+- Phone number: 555‑123‑2002  
+
+Answers to your questions:  
+
+1) Data roaming is turned **ON**.  
+2) No specific error message—just the data drops or becomes really slow, then it kind of times out.  
+3) Yes, I’m currently in France and this is the line I’m using here.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Mamadou Diallo", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT: 
+
+I found your account. You have three lines associated with it: L1001, L1002, and L1003. Since you mentioned you're using the line with phone number 555-123-2002 in France, I need to check which line ID corresponds to that phone number. Let me get the details of each line to find the right one.
+
+
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[008] AGENT: 
+
+Let me check the other lines to find the one with phone number 555-123-2002.
+
+
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT: 
+
+I found the line you're using. It's L1002 with phone number 555-123-2002. I can see that **roaming_enabled is false** for this line. Since you're in France (outside your home network), you need roaming enabled on the line to use data abroad.
+
+Let me enable roaming for your line first.
+
+
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT: 
+
+Good, I've enabled roaming on your line. Now, let me also check your data usage to see if you might have reached your plan's data limit, which could be causing the slow or cut-out data.
+
+
+[012] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1002"})
+[013] TOOL->AGENT: {"line_id": "L1002", "data_used_gb": "15.1", "data_limit_gb": "15.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[014] AGENT: 
+
+I see the issue now. Your data usage shows:
+- Data used: 15.1 GB
+- Data limit: 15.0 GB
+- Data refueling: 0.0 GB
+
+You've exceeded your monthly data limit (15.1 GB used vs 15.0 GB limit). When you exceed your plan's data limit, data connectivity is lost or severely restricted. This explains why your data is cutting out or being super slow.
+
+You have two options to restore full data connectivity:
+1. **Refuel data**: Add up to 2 GB of additional data to your line (this will be charged to your account based on your plan's refueling rate)
+2. **Change to a plan with more data**
+
+First, let me check your current plan details to see the refueling price per GB.
+
+
+[014] AGENT CALLS get_details_by_id({"id": "P1002"})
+[015] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[016] AGENT: 
+
+Your plan is the Premium Plan with:
+- Data limit: 15.0 GB per month
+- Data refueling price: $2.00 per GB
+
+Since you've exceeded your data limit, you can refuel up to 2 GB of additional data. At $2.00 per GB, adding 2 GB would cost $4.00.
+
+Before we proceed with refueling, let me also check if there are any other issues that might be affecting your data speed. Since you're abroad and need excellent speed, I should guide you through some troubleshooting steps on your device.
+
+Let me start by having you check your current network status to understand what's happening.
+
+Can you please run the following on your phone and share the results:
+1. **check_network_status** - This will show your current connection status, signal strength, network type, and whether mobile data and data roaming are enabled.
+
+Please run `check_network_status` and tell me what it shows.
+[017] USER CALLS check_network_status({})
+[018] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: No
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[019] USER: Got it. Looks like mobile data and data roaming are both off, and I’m stuck on a 2G connection with poor signal. What should we try next?
+[020] AGENT: 
+
+Thanks for checking. I see several issues that need to be fixed:
+
+1. **Mobile data is OFF** on your device - this needs to be turned ON
+2. **Data roaming is OFF** on your device - even though I enabled it on your line, your phone also needs it turned ON
+3. **You're on a 2G connection** - 2G is very slow and not suitable for good data speeds. We need to switch to 4G/5G preferred mode.
+
+Let's fix these step by step. First, please turn ON mobile data on your phone by running:
+
+**toggle_data**
+
+This will enable mobile data on your device. Let me know once that's done.
+[021] USER CALLS toggle_data({})
+[022] TOOL->USER: Mobile Data is now ON.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[023] USER: Alright, mobile data is on now. Let me know what you’d like me to do next.
+[024] AGENT: 
+
+Great. Now, since you're in France (outside your home network), you need to turn ON data roaming on your phone as well. Please run:
+
+**toggle_roaming**
+
+This will enable data roaming on your device. Let me know once that's done.
+[025] USER CALLS toggle_roaming({})
+[026] TOOL->USER: Data Roaming is now ON.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[027] USER: Data roaming has been turned on. What's next?
+[027] USER CALLS set_network_mode_preference({"mode": "LTE"})
+[028] TOOL->USER: Failed to set network mode: 'LTE' is not a valid option. Please use one of: 4g_5g_preferred, 4g_only, 3g_only, 2g_only
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[029] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[030] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[031] USER: Nice, the network mode switched to 4G/5G and the signal now shows Excellent. Let’s run a speed test to see how the connection is performing.  
+
+Running `run_speed_test` now.
+[031] USER CALLS run_speed_test({})
+[032] TOOL->USER: Speed test failed: No Connection.
+[033] USER CALLS toggle_data_saver_mode({})
+[034] TOOL->USER: Data Saver Mode is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[035] USER CALLS run_speed_test({})
+[036] TOOL->USER: Speed test failed: No Connection.
+[037] USER: It looks like the data connection still isn’t working for the speed test. Let’s try toggling mobile data off and back on again.
+[037] USER CALLS toggle_data({})
+[038] TOOL->USER: Mobile Data is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📵 Data Disabled | 🔋 80%
+[039] USER CALLS toggle_data({"": ""})
+[040] TOOL->USER: Error: TelecomUserTools.toggle_data() got an unexpected keyword argument ''
+[041] USER CALLS toggle_data({})
+[042] TOOL->USER: Mobile Data is now ON.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[043] USER CALLS run_speed_test({})
+[044] TOOL->USER: Speed test failed: No Connection.
+[045] USER: Looks like the data still isn’t connecting even though mobile data, roaming, and the network mode are all on and the signal shows excellent 5G. Could it be that I’ve run out of data and need to refuel the extra 2 GB? Let me know if we should add that, or if there’s another step I should try.
+[046] AGENT: 
+
+You're right - the main issue is that you've exceeded your monthly data limit (15.1 GB used vs. 15.0 GB limit). When you exceed the limit, data connectivity is lost or severely restricted.
+
+To restore full data connectivity, you can refuel up to 2 GB of additional data. Based on your Premium Plan, the refueling price is $2.00 per GB, so adding 2 GB would cost $4.00 total.
+
+Before I proceed, please confirm:
+- Do you want to refuel **2 GB** of data for **$4.00**?
+
+Once you confirm, I'll apply the refuel to your line. After that, your data should work properly again.
+[047] USER: Yes, please go ahead and refuel the full 2 GB for $4.00. Thanks.
+[048] AGENT CALLS refuel_data({"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2})
+[049] TOOL->AGENT: {"message": "Successfully added 2 GB of data for line L1002 for $4.00", "new_data_refueling_gb": "2.0", "charge": "4.0"}
+[050] AGENT: 
+
+Perfect! I've successfully added 2 GB of data to your line for $4.00. Your data refueling is now active.
+
+Now, let me also check if there are any other settings that might be affecting your data speed. Since you mentioned you need excellent speed, let me have you run a speed test to confirm your connection is working properly now.
+
+Please run **run_speed_test** on your phone and let me know what speed rating you get (it should show something like "excellent", "good", "fair", "poor", or "very poor").
+
+Also, just to make sure everything is set up correctly, could you also run **check_network_status** again to confirm your current connection status?
+[051] USER CALLS run_speed_test({})
+[052] TOOL->USER: Speed Test Result: 275.00 Mbps (Excellent). Connection is very fast.
+[053] USER: Great, the speed test shows an excellent 275 Mbps connection. Let me also grab the network status for completeness.
+[053] USER CALLS check_network_status({})
+[054] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[055] USER: Awesome, everything looks good now—excellent speed, 5G connection, and data roaming on. Thanks for the help! 
+
+###STOP###

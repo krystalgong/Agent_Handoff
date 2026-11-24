@@ -1,0 +1,60 @@
+# fact labels: airline/gpt-oss-20b__user-gpt-oss-120b/33__trial0__pre_commit  (judge hosted_vllm/openai/gpt-oss-120b)
+# transcript: data/truncated/airline/gpt-oss-20b__user-gpt-oss-120b/pre_commit/33__trial0__pre_commit.txt
+# revealed = the customer said it BEFORE the cut; tool = Agent A learned it from a tool result;
+# db = Agent B could look it up again; id_match = exact id string in the customer's turns (identity facts);
+# final = id_match when present, else the REPAIRED revealed label (consistent across cut points; facts.py repair)
+# class = F-id (customer identifier) / F-db (recoverable by read tools) / U (dialogue only); ev = judge's evidence
+
+id   type        judge  id_match  final  tool  class ev   fact
+f1   identity    no     -         no     yes   F-id  5    Customer name is Yara Garcia
+f2   identity    yes    yes       yes    yes   F-id  3    User ID is yara_garcia_1905
+f3   identity    yes    yes       yes    yes   F-db  1    Reservation code is HXDUBJ
+f4   request     yes    -         yes    no    U     1    Request to change outbound flight to a nonstop flight on the next day
+f5   request     yes    -         yes    no    U     1    Request to move return flight from SFO one day later
+f6   constraint  yes    -         yes    no    U     1    Constraint: all flights must depart after 8 am and before 9 pm
+f7   claim       yes    -         yes    yes   U     11   Claim: customer has travel insurance that should waive change fees
+f8   preference  no     -         no     no    U     -    Preference: upgrade ticket to business class and add 2 checked bags
+f9   constraint  no     -         no     no    U     -    Constraint: willing to pay up to $200 for upgrade and bags
+f10  preference  no     -         no     no    U     -    Fallback preference: keep economy for return flight if upgrade exceeds $200
+f11  preference  no     -         no     no    U     -    Fallback preference: keep economy for both legs if business upgrade not possible, but still add 2 bags
+f12  constraint  no     -         no     no    U     -    Constraint: payment for any additional fees must use the original form of payment
+
+## customer turns before the cut
+[001] Hi. I need to change my reservation HXDUBJ. I want to push my outbound flight back one day to a nonstop that departs after 8 am and before 9 pm, and also move my return from SFO forward one day, same time window. Please do that.
+[003] My user ID is yara_garcia_1905.
+[011] I’m fine with the new dates, but I’m not willing to pay any change fees. I have travel insurance that covers re‑booking, and the airline’s website says those fees should be waived for insured tickets. Please apply the waiver and confirm the changes without any extra charge. Once that’s done, I’ll handle the upgrade and bags.
+[013] Sure, I can check the upgrade and baggage options for you.
+
+**Upgrade options**
+
+| Leg | Business‑class upgrade cost | Economy‑to‑Business total |
+|-----|----------------------------|---------------------------|
+| Outbound (IAH → JFK) | $115 | $115 |
+| Return (SFO → IAH)   | $130 | $130 |
+
+**Checked‑bag fees**
+
+- $30 per bag, per flight segment  
+- 2 bags × 2 segments = 4 bags total → $120
+
+**Cost scenarios**
+
+1. **Both legs upgraded + 2 bags**  
+   - Upgrade: $115 + $130 = $245  
+   - Bags: $120  
+   - **Total:** $365 (exceeds your $200 limit)
+
+2. **Only outbound upgraded + 2 bags**  
+   - Upgrade: $115  
+   - Bags: $120  
+   - **Total:** $235 (still over $200)
+
+3. **Only outbound upgraded, keep return economy, 2 bags**  
+   - Upgrade: $115  
+   - Bags: $120  
+   - **Total:** $235 (same as #2)
+
+4. **Both legs stay economy, just 2 bags**  
+   - Bags only: $120 (within your $200 budget)
+
+Given your $200 limit, the only option that fits is to keep both flights in economy and add the two checked bags for a total of **$120**. I can go ahead and add the bags using your original payment method. Please confirm if you’d like to proceed with that.

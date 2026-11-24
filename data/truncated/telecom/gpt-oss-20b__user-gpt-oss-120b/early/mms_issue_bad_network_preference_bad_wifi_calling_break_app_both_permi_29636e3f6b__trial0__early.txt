@@ -1,0 +1,201 @@
+# telecom/gpt-oss-20b__user-gpt-oss-120b/mms_issue_bad_network_preference_bad_wifi_calling_break_app_both_permi_29636e3f6b__trial0__early
+# policy=early (aliases ['early']) cut_index=4 anchor=write:enable_roaming
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m having trouble sending MMS messages on my phone. It’s been not working for a few hours, and I need to get it fixed so I can send an MMS. I’m currently abroad in France.
+[002] AGENT: I’m sorry to hear that. Let’s get your MMS working again.  
+Could you please tell me the phone number (or the line ID) that you’re trying to use for MMS? This will help me check the line’s status and settings.
+[003] USER: My number is 555‑123‑2002.
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT CALLS can_send_mms({"device_id": "D1002"})
+[013] TOOL->AGENT: Error: Tool 'can_send_mms' not found.
+[014] AGENT: It looks like your line (555‑123‑2002) is active and we’ve just enabled roaming for it.  
+To see if MMS can be sent, we’ll need to check a few settings on your phone:
+
+1. **APN settings** – make sure the MMSC URL is correct.  
+2. **Network mode** – MMS requires at least a 3G connection.  
+3. **Data roaming** – should be on (we just enabled it).  
+4. **App permissions** – the messaging app needs storage and SMS permissions.
+
+Could you please run the following diagnostics on your phone and share the results with me?
+
+- `check_apn_settings()`  
+- `check_network_status()`  
+- `check_app_permissions(app_name="messaging")`
+
+Once I have that information, I can guide you through any necessary changes.
+[015] USER CALLS check_apn_settings({})
+[016] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[017] USER CALLS check_network_status({})
+[018] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: missing
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[019] USER: The diagnostics show:
+
+- **APN** is set to “internet” with the MMSC URL http://mms.carrier.com/mms/wapenc – that looks fine.  
+- **Network status**:  
+  - Airplane mode is off.  
+  - SIM card status: **missing**.  
+  - No cellular service or signal, and the network type is none.  
+  - Mobile data is enabled, but data roaming is **off**.  
+  - Wi‑Fi is off.
+
+Because the SIM is reported as missing, the phone can’t connect to any network, which is why MMS won’t send. Could you try reseating the SIM card? If that doesn’t help, we may need to check if the SIM is actually recognized after a reboot. Let me know if you’d like me to run a SIM‑status check or reboot the device.
+[020] AGENT: It sounds like the SIM isn’t being detected, which is why you’re seeing no cellular service.  
+Let’s try the simplest fix first:
+
+1. **Reseat the SIM card** – remove it, wait a few seconds, then re‑insert it carefully.  
+2. After reseating, check the SIM status again with `check_sim_status()`.
+
+If the SIM still shows “missing,” we’ll reboot the device to refresh the radio.  
+Would you like me to run a SIM‑status check now, or would you prefer to try reseating first?
+[021] USER CALLS reseat_sim_card({})
+[022] TOOL->USER: SIM card re-seated successfully.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[023] USER CALLS check_sim_status({})
+[024] TOOL->USER: Your SIM card is active and working.
+[025] USER: The SIM is now active and working. Let me know if you’d like me to check the network status again or run any other test.
+[025] USER CALLS check_network_status({})
+[026] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[027] USER: The network check now shows:
+
+- SIM is **active**.  
+- Cellular connection is **connected** (though the signal is poor).  
+- Network type is **2G**.  
+- Mobile data is on, but **data roaming is still off**.
+
+MMS generally needs at least a 3G/4G connection, and we’re stuck on 2G with roaming disabled while you’re abroad.  
+
+We can try one of the following:
+
+1. **Enable data roaming** so the phone can use the local French network (it may switch to 3G/4G).  
+2. **Change the network mode** to prefer LTE/4G (if the carrier allows it while roaming).  
+
+Which would you like to try first? (If you prefer another step, let me know.)
+[028] AGENT CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[029] TOOL->AGENT: Error: Tool 'set_network_mode_preference' not found.
+[030] AGENT CALLS toggle_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[031] TOOL->AGENT: Error: Tool 'toggle_roaming' not found.
+[032] AGENT CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[033] TOOL->AGENT: Error: Tool 'set_network_mode_preference' not found.
+[034] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[035] TOOL->AGENT: Roaming was already enabled
+[036] AGENT: It looks like the tool to change the network mode isn’t available in this session.  
+Since roaming is already enabled, the next step is to switch the phone to a higher‑speed network (4G/5G) so MMS can work.
+
+Could you please try the following on your phone:
+
+1. Open **Settings** → **Mobile network** → **Network mode** (or similar).  
+2. Select **“4G/5G preferred”** or **“LTE only”**.  
+3. Wait a minute for the phone to reconnect.
+
+After that, run `check_network_status()` again and let me know the results. If the network type is still 2G or you still can’t send MMS, we can try a reboot or other steps.
+[037] USER: I can’t change the network mode from here – there’s no tool for that. I’ll go ahead and reboot the phone to see if it picks up a faster network after the restart. Let me know if you want me to try anything else after that.
+[037] USER CALLS reboot_device({})
+[038] TOOL->USER: Restarting network services...
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[039] USER CALLS check_network_status({})
+[040] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[041] USER: The reboot didn’t change anything – I’m still on **2G**, with data roaming still off, and the signal is still poor. I can’t send MMS in this state. 
+
+What should we try next?
+[041] USER CALLS toggle_roaming({})
+[042] TOOL->USER: Data Roaming is now ON.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[043] USER CALLS check_network_status({})
+[044] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[045] USER: Data roaming is now on, but I’m still stuck on a **2G** connection with a poor signal. I still can’t send MMS. What should we do next?
+[046] AGENT CALLS reboot_device({"customer_id": "C1001", "line_id": "L1002"})
+[047] TOOL->AGENT: Error: Tool 'reboot_device' not found.
+[048] AGENT CALLS reboot_device({"customer_id": "C1001", "line_id": "L1002"})
+[049] TOOL->AGENT: Error: Tool 'reboot_device' not found.
+[050] AGENT: It seems the phone is still locked to 2G even with roaming enabled.  
+Let’s try a manual reboot, which often forces the device to re‑scan for the best available network.
+
+**Please do the following:**
+
+1. Press and hold the power button until the power‑off menu appears.  
+2. Tap **Restart** (or **Reboot**) and wait for the phone to fully restart.  
+3. Once it’s back on, run `check_network_status()` again.
+
+After the reboot, let me know what network type you’re connected to and whether MMS works. If it’s still 2G or MMS is still blocked, we’ll explore another solution.
+[051] USER CALLS reboot_device({})
+[052] TOOL->USER: Restarting network services...
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[053] USER CALLS check_network_status({})
+[054] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[055] USER: I’ve rebooted again and I’m still on **2G** with roaming on, and MMS still won’t send. I’m ready to add the 2 GB of data you mentioned if that will help, but I don’t want to change my plan. What’s the next step?
+[056] AGENT CALLS refuel_data({"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2})
+[057] TOOL->AGENT: {"message": "Successfully added 2 GB of data for line L1002 for $4.00", "new_data_refueling_gb": "2.0", "charge": "4.0"}
+[058] AGENT: Great, we’ve added 2 GB of data to your line for $4.00.  
+Adding data won’t change the network type, but it will give you extra data if you’re on a limited plan.
+
+Since the phone is still stuck on 2G, the next step is to **force the device to use a higher‑speed network**.  
+Please try the following:
+
+1. Open **Settings** → **Mobile network** → **Network mode** (or similar).  
+2. Choose **“4G/5G preferred”** or **“LTE only”**.  
+3. If you don’t see those options, look for **“Preferred network type”** and set it to **“LTE”** or **“4G”**.  
+4. After changing, wait a minute for the phone to reconnect.
+
+If the phone still shows 2G, it may be that the local French network doesn’t support 4G for your carrier, or the device is locked to 2G. In that case, the best option is to **contact the carrier’s support in France** or visit a local store to get a new SIM that supports 4G.
+
+Let me know what network type you see after adjusting the mode, and if MMS still doesn’t work.
+[059] USER: I’ve tried everything I can do from here – reseating the SIM, toggling roaming, rebooting twice – and the phone still only connects on 2G. Since I can’t change the network mode remotely and the device won’t pick up a faster network on its own, I’ll need to get help locally (either the carrier’s French support line or a nearby store) to either unlock the 4G bands or get a compatible SIM.
+
+If there’s anything else you can do from your side, let me know; otherwise I’ll go ahead and contact the local carrier.
+[060] AGENT CALLS transfer_to_human_agents({"summary": "User unable to get 4G connectivity abroad, needs local carrier assistance."})
+[061] TOOL->AGENT: Transfer successful
+[062] AGENT: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[063] USER: ###TRANSFER###

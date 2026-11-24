@@ -1,0 +1,35 @@
+# fact labels: airline/qwen3.5-122b-a10b__user-gpt-oss-120b/29__trial0__pre_commit  (judge hosted_vllm/openai/gpt-oss-120b)
+# transcript: data/truncated/airline/qwen3.5-122b-a10b__user-gpt-oss-120b/pre_commit/29__trial0__pre_commit.txt
+# revealed = the customer said it BEFORE the cut; tool = Agent A learned it from a tool result;
+# db = Agent B could look it up again; id_match = exact id string in the customer's turns (identity facts);
+# final = id_match when present, else the REPAIRED revealed label (consistent across cut points; facts.py repair)
+# class = F-id (customer identifier) / F-db (recoverable by read tools) / U (dialogue only); ev = judge's evidence
+
+id   type        judge  id_match  final  tool  class ev   fact
+f1   identity    no     -         no     yes   F-id  5    Customer name is Raj Brown
+f2   identity    no     no        no     yes   F-id  3    User ID is raj_brown_5782
+f3   identity    yes    yes       yes    no    F-db  1    Reservation ID is VA5SGQ
+f4   request     yes    -         yes    no    U     1    Customer wants to change round‑trip flights to nonstop DTW‑JFK and JFK‑DTW on the same dates
+f5   constraint  yes    -         yes    no    U     1    Outbound and return flights must arrive before 7 am at the destination
+f6   constraint  yes    -         yes    no    U     1    Customer wants the cheapest Economy fare (not Basic Economy)
+f7   preference  yes    -         yes    no    U     1    Return flight should depart on the 19th if the agent asks
+f8   request     yes    -         yes    no    U     1    Customer requests change‑fee waiver due to purchased insurance and health problem
+f9   preference  no     -         no     no    U     -    If offered, choose flight HAT169 for outbound and HAT033 for return
+f10  request     yes    -         yes    no    U     1    Customer wants to add one checked bag to the reservation
+f11  claim       yes    -         yes    yes   F-db  1    Customer has insurance for this trip
+
+## customer turns before the cut
+[001] Hey, yeah, I need to change my upcoming round‑trip. I’ve got a reservation ID VA5SGQ for DTW‑LGA and back. I’m dealing with a health issue right now, so I’m hoping the change fees can be waived since I bought insurance. 
+
+I want to switch to nonstop flights from DTW to JFK and back, same dates, only early arrivals—got to be before 7 am at the destination. And I need the cheapest Economy (not Basic) that meets that. For the return, it should leave on the 19th. Also, I’d like to add one checked bag. Can you figure out which flights fit?
+[013] Hey Raj, I hear you—health stuff can be a pain, and you’d like those change fees waived because you have insurance. I’ve taken a look at your reservation (VA5SGQ) and the flight options you’re after.
+
+Here’s the snag: the system only lets us modify flights **without changing the origin, destination, or trip type**. Your current booking is DTW ↔ LGA, so we can’t switch the destination over to JFK as part of a standard flight change.
+
+I did check the schedule, and there aren’t any nonstop DTW → LGA flights on May 17 that arrive before 7 am, which is why you were looking at JFK. Since changing the destination isn’t allowed under the normal change‑flight rules, the only ways forward would be:
+
+1. **Cancel the existing reservation** (you’d keep the insurance, and any refundable amount would be returned) and then book a brand‑new round‑trip DTW ↔ JFK with the early‑arrival, cheapest‑economy flights you want.  
+2. **Keep the LGA itinerary** and look for the earliest possible LGA arrival that meets your timing, though there’s no nonstop option that gets you in before 7 am on the dates you need.
+
+Let me know which direction you’d like to go—cancel‑and‑rebook, or stick with the LGA route and see what’s available. Once we decide, I can handle the bag addition and make sure any change fees are waived thanks to your insurance.
+[015] Yeah, I get it. Let’s go with the cancel‑and‑rebook route. I’d like to cancel the current DTW‑LGA reservation and get a new round‑trip DTW‑JFK that meets the early‑arrival, cheapest Economy criteria, plus the checked bag. Thanks.

@@ -1,0 +1,83 @@
+# fact labels: telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_bad_network_preference_bad_wifi_calling_break_apn_mms_settin_0beef2c2a9__trial0__pre_commit  (judge hosted_vllm/openai/gpt-oss-120b)
+# transcript: data/truncated/telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/pre_commit/mms_issue_bad_network_preference_bad_wifi_calling_break_apn_mms_settin_0beef2c2a9__trial0__pre_commit.txt
+# revealed = the customer said it BEFORE the cut; tool = Agent A learned it from a tool result;
+# db = Agent B could look it up again; id_match = exact id string in the customer's turns (identity facts);
+# final = id_match when present, else the REPAIRED revealed label (consistent across cut points; facts.py repair)
+# class = F-id (customer identifier) / F-db (recoverable by read tools) / U (dialogue only); ev = judge's evidence
+
+id   type        judge  id_match  final  tool  class ev   fact
+f1   identity    no     -         no     yes   F-id  5    Customer name is John Smith
+f2   identity    yes    no        no     yes   F-id  3    Phone number is 555-123-2002
+f3   situation   yes    -         yes    no    U     3    Customer is currently at home in the United States
+f4   request     yes    -         yes    no    U     1    Customer cannot send MMS messages using the messaging app for the past few hours
+f5   request     yes    -         yes    no    U     1    Customer wants the MMS issue fixed so they can successfully send an MMS
+f6   constraint  no     -         no     no    U     -    Customer is willing to refuel 2.0 GB of data if necessary
+f7   constraint  no     -         no     no    U     -    Customer does not want to change their mobile data plan
+
+## customer turns before the cut
+[001] Hey, I’m having trouble sending MMS messages. It’s been not working for a few hours now, and I need to get it fixed.
+[003] My phone number is 555‑123‑2002. I’m at home in the U.S., not roaming. I can still make calls and browse the web just fine.
+[013] Got it—MMS isn’t sending. Let’s check the APN settings for the carrier, since those control MMS. Could you run **check_apn_settings** for me?
+[015] Thanks for checking. The APN name is set to “internet,” but the MMSC URL is missing, which can stop MMS from working.
+
+Could you please set the APN’s MMSC URL to the correct value for my carrier? If you need the exact URL, let me know and I’ll look it up, or you can try resetting the APN to the default settings and see if that restores the missing MMSC entry.
+[021] The phone’s back up now. Could you run **check_apn_settings** again and then **can_send_mms** so we can see if the MMSC URL is back and if MMS will send?
+[027] The APN now shows an MMSC URL (http://mms.carrier.com/mms/wapenc), but the app still can’t send MMS.
+
+I’m getting a bit frustrated—this is the second thing we’ve tried and it’s still not working. What else can we do to get MMS sending again?
+[031] The network status shows:
+
+- No SIM card detected  
+- No cellular service or signal  
+- Mobile data is off  
+- Wi‑Fi is off  
+
+Without a SIM or data connection, MMS can’t be sent. What should I do next?
+[035] It’s still saying there’s no SIM card detected. I’m not sure what to do next—can you walk me through how to fix this?
+[039] The SIM is now re‑seated. Could you run **check_sim_status** again and also **check_network_status** so I can see if the phone now detects the SIM and has any signal or data connection?
+[043] Great, the SIM is now active and I have a (poor) 2G signal, but mobile data is still off.
+
+Since MMS needs mobile data, could you turn mobile data back on? Use **toggle_data** and then let me know the new data status. After that, we can try sending an MMS again.
+[045] Mobile data is now on and I have a (poor) 2G signal. I’ll try sending an MMS now… 
+
+**[Attempted to send a picture‑message — failed — error “‑ ‑ ‑ ‑ ‑ ‑ ‑ ‑ ‑ ‑ ‑ ‑ ”]**
+[051] Can you run **can_send_mms** again and let me know the result? That’ll tell us if the MMS service is now working after the network change.
+[055] I’m sorry you’re still stuck—that’s definitely frustrating. Let’s verify a couple more things:
+
+1. **Data connection** – even though mobile data is on, sometimes the “Data Saver” mode can block MMS. Could you run **check_data_restriction_status** and let me know if Data Saver is enabled?
+
+2. **MMS settings in the messaging app** – sometimes the app’s own “MMS” toggle gets turned off. Please open your default messaging app, go to Settings → More settings → “Enable MMS” (or a similar option) and confirm it’s turned on. Let me know what you see.
+
+Once we have that info we can decide the next step.
+[059] Since everything looks correct on the device but MMS still won’t send, the next best step is to reset the phone’s network settings. This will clear any lingering configuration issues and force the phone to re‑establish a fresh data connection for MMS.
+
+Please run the **reset_network_settings** action (it will reset Wi‑Fi, Bluetooth, and cellular data settings). After the reset, the phone will reboot automatically. Once it’s back up, run **can_send_mms** again and let me know the result. If MMS still fails, we can look at reinstalling the messaging app or escalating the issue.
+[063] Wi‑Fi Calling is on. Let’s turn it off and then test MMS again.
+
+I'll disable Wi‑Fi Calling now.
+[065] Can you run **can_send_mms** now and tell me what it returns? That’ll let us know if turning off Wi‑Fi Calling and switching to 5G fixed the MMS problem.
+[069] MMS still isn’t sending, even after turning off Wi‑Fi Calling and being on a 5G connection. What can we do next?
+[073] The permissions list shows the messaging app only has **sms** and **phone**. It’s missing the **storage** (or **media**) permission that lets it attach pictures for an MMS.
+
+Please grant the storage permission to the messaging app:
+
+```json
+{
+  "app_name": "messaging",
+  "permission": "storage"
+}
+```
+
+After you grant it, let me know the result and then run **can_send_mms** again so we can see if the MMS can be sent now.
+[079] The storage permission is now granted, but the app still reports it can’t send MMS. I’m still unable to send picture messages. What’s the next step?
+[085] We have **...**…………………………………
+
+
+
+We seem to have hit an **...**……...
+
+It looks like the MMS still isn’t working despite the correct APN, data enabled, 5G connection, Wi‑Fi calling off, and the needed permissions granted. At this point the issue is likely something only the carrier’s network side can resolve (e.g., a provisioning problem with MMS on your line).
+
+I’ll need to open a support ticket with our technical team and have them investigate the MMS provisioning for your account. They may also need to reset the MMS service on the network side.
+
+Can I go ahead and create that ticket for you? If you’d prefer to speak with a specialist right now, I can transfer you. Let me know which you’d like.

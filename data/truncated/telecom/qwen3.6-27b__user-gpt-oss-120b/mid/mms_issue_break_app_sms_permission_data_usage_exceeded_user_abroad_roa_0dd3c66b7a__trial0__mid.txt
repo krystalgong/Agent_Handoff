@@ -1,0 +1,118 @@
+# telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_break_app_sms_permission_data_usage_exceeded_user_abroad_roa_0dd3c66b7a__trial0__mid
+# policy=mid (aliases ['mid']) cut_index=12 anchor=write:enable_roaming
+# everything ABOVE the cut line is what Agent A saw; BELOW is held out (original continuation)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Yeah, hi. I’ve been trying to send MMS messages for a few hours and nothing goes through. I’m abroad in France and need to get it working so I can actually send a picture. Can you help?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, can you confirm: when you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data? And do regular texts (SMS) and calls work?
+[003] USER: My number is 555‑123‑2002.  
+
+When I turn off Wi‑Fi, I can browse the web and use apps over mobile data just fine. SMS texts and calls work without any problem.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT: 
+
+Thanks, John. Since your mobile data and calls are working while abroad, let's focus on the MMS configuration. MMS relies heavily on correct APN settings (specifically the MMSC URL).
+
+Please run `check_apn_settings()` on your phone and let me know exactly what it shows for the APN name and MMSC URL.
+[007] USER CALLS check_apn_settings({})
+[008] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[009] USER: The APN name is **internet** and the MMSC URL is **http://mms.carrier.com/mms/wapenc**.
+[010] AGENT CALLS get_details_by_id({"id": "L1001"})
+[011] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent A stops here) ==============================
+
+[012] AGENT CALLS get_details_by_id({"id": "L1002"})
+[013] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[014] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[015] TOOL->AGENT: Roaming enabled successfully
+[016] AGENT: 
+
+Great, I've enabled international roaming on your line from our side. Since you're in France, your phone also needs to have Data Roaming turned ON.
+
+Please run `check_network_status()` on your phone and tell me exactly what it shows for:
+- Airplane mode
+- Signal strength
+- Network type (e.g., 5G, 4G, 3G, 2G)
+- Mobile data status
+- Data roaming status
+
+Once I have that, I'll guide you through the next step.
+[017] USER CALLS check_network_status({})
+[018] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[019] USER: - Airplane mode: OFF  
+- Signal strength: excellent  
+- Network type: 5G  
+- Mobile data: ON  
+- Data roaming: ON  
+[020] AGENT: 
+
+Thanks. Since you're roaming, Wi‑Fi Calling can sometimes interfere with MMS. Please run `check_wifi_calling_status()` and tell me what it shows. Also, run `check_app_permissions(app_name="messaging")` and let me know which permissions are granted (specifically looking for `storage` and `sms`).
+[021] USER CALLS check_wifi_calling_status({})
+[022] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[023] USER CALLS check_app_permissions({"app_name": "messaging"})
+[024] TOOL->USER: App 'messaging' has permission for: storage, phone.
+[025] USER: Can you check if Data Saver is on? If it is, could you turn it off and see if MMS works?
+[025] USER CALLS check_data_restriction_status({})
+[026] TOOL->USER: Data Saver mode is OFF.
+[027] USER: Okay, let’s try resetting the data connection. Please toggle mobile data off, wait a few seconds, then toggle it back on. After that, try sending an MMS again and let me know if it goes through. If it still fails, we’ll look at the APN settings again.
+[028] AGENT: 
+
+Please go ahead and toggle mobile data off, wait a few seconds, then toggle it back on. After that, try sending an MMS and let me know if it goes through.
+
+Also, to be thorough, please run `check_wifi_calling_status()` and `check_app_permissions(app_name="messaging")` and share the results with me. This will help us quickly address any remaining blockers if the toggle doesn't fix it.
+[029] USER CALLS toggle_data({})
+[030] TOOL->USER: Mobile Data is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📵 Data Disabled | 🔋 80%
+[031] USER CALLS toggle_data({})
+[032] TOOL->USER: Mobile Data is now ON.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[033] USER CALLS check_wifi_calling_status({})
+[034] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[035] USER: I turned mobile data off, waited a moment, and turned it back on. Data is now ON and the signal is still excellent on 5G.  
+
+Wi‑Fi Calling is still OFF.  
+
+The messaging app has the **storage** permission (and phone permission).  
+
+I tried sending an MMS right after the toggle, and it still didn’t go through.
+[036] AGENT: 
+
+Thanks for checking. It looks like the messaging app is missing the `sms` permission, which is required for MMS to work properly. 
+
+Please run `grant_app_permission(app_name="messaging", permission="sms")` on your phone. After granting it, try sending an MMS again and let me know if it goes through. Keep mobile data and data roaming turned on while testing.
+[037] USER CALLS grant_app_permission({"app_name": "messaging", "permission": "sms"})
+[038] TOOL->USER: Success. Permission 'sms' granted to app 'messaging'.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[039] USER: I’ve granted the **sms** permission to the messaging app.  
+
+Now I’ll try sending an MMS again… it went through successfully this time.
+[040] AGENT: 
+
+Great news! I'm glad it's working now. The issue was that the messaging app was missing the required `sms` permission, which is necessary for MMS to function properly. 
+
+Since you're traveling in France, keep in mind that:
+- International roaming is now enabled on your line from our side.
+- Keep Data Roaming and Mobile Data turned ON on your device when sending/receiving MMS.
+- If MMS ever acts up again, a quick reboot or checking that the `sms` and `storage` permissions are still granted to your messaging app usually resolves it.
+
+Is there anything else I can help you with today?
+[041] USER: ###STOP###
