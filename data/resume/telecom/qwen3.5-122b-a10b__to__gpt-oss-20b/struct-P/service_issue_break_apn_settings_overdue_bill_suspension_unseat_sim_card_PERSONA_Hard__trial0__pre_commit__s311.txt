@@ -1,0 +1,52 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/service_issue_break_apn_settings_overdue_bill_suspension_unseat_sim_card_PERSONA_Hard__trial0__pre_commit  condition=struct-P  A=qwen3.5-122b-a10b  B=gpt-oss-20b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (129 words) ---
+## Customer-stated
+- Customer is Priya Patil
+- Phone number is 555-123-2002
+- Phone showing 'No Service' for the past few hours
+- Customer wants help with the service issue
+
+## Tool-verified
+- Customer ID: C1001
+- Account status: Active
+- Line L1002 (555-123-2002) status: Suspended
+- Line L1002 suspension start date: 2025-02-25 (today)
+- Line L1002 contract end date: 2026-12-31 (not expired)
+- Line L1002 roaming_enabled: true
+- Bill B1234321 status: Overdue, total_due: 65.0, due_date: 2025-01-15
+- Bill B1002 status: Issued, total_due: 150.0, due_date: 2025-02-19 (also overdue)
+
+## Next step
+Check if bills B1234321 and B1002 are overdue, send payment request(s) for overdue bill(s), wait for customer to accept payment request, make payment, then resume line L1002 suspension. After resuming, instruct customer to reboot device to restore service.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hi, my phone has been showing “No Service” for the past few hours. I’m Priya Patil, 555‑123‑2002. Can you help?
+[002] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[003] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Priya Patil", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003", "B1234321"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[004] AGENT CALLS get_details_by_id({"id": "L1001"})
+[005] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[006] AGENT CALLS get_details_by_id({"id": "L1002"})
+[007] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Suspended", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": "2025-02-25"}
+[008] AGENT: 
+
+I found your account, Priya. I see that the line associated with phone number 555-123-2002 (line ID L1002) is currently **Suspended**. This is why your phone is showing "No Service".
+
+The suspension started today (2025-02-25). Let me check if there are any overdue bills that might be causing this suspension.
+
+
+[008] AGENT CALLS get_bills_for_customer({"customer_id": "C1001", "limit": 5})
+[009] TOOL->AGENT: [{"bill_id": "B1003", "customer_id": "C1001", "period_start": "2025-03-01", "period_end": "2025-03-31", "issue_date": "2025-03-01", "total_due": 0.0, "due_date": "2025-03-15", "line_items": [], "status": "Draft"}, {"bill_id": "B1002", "customer_id": "C1001", "period_start": "2025-02-01", "period_end": "2025-02-28", "issue_date": "2025-02-05", "total_due": 150.0, "due_date": "2025-02-19", "line_items": [{"description": "Basic Plan - Line 555-123-2001", "amount": 40.0, "date": "2025-02-05", "item_type": "Plan Charge"}, {"description": "Premium Plan - Line 555-123-2002", "amount": 65.0, "date": " …[truncated]
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[010] AGENT CALLS send_payment_request({"customer_id": "C1001", "bill_id": "B1234321"})
+[011] TOOL->AGENT: Payment request sent to the customer for bill B1234321
+[012] AGENT: I’ve just sent a payment request for your overdue bill (B1234321). Please check your payment requests and let me know when you’re ready to proceed with the payment. Once that’s done, we’ll resume your line and you can reboot your device to restore service.
+[013] USER CALLS check_payment_request({})
+[014] TOOL->USER: You have a payment request for bill B1234321 of 65.0 USD.
+[015] USER: I see the payment request for bill B1234321. Please go ahead and process the payment. Once it’s done, let me know and I’ll reboot the phone.
+[016] AGENT CALLS transfer_to_human_agents({"summary": "Customer wants to process payment for overdue bill B1234321 but no payment tool available. Escalate."})
+[017] TOOL->AGENT: Transfer successful
+[018] AGENT: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[019] USER: ###TRANSFER###

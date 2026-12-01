@@ -1,0 +1,142 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mobile_data_issue_airplane_mode_on_bad_network_preference_bad_vpn_data_5d543903cb__trial0__early  condition=struct-P  A=qwen3.5-122b-a10b  B=glm-4.7-flash  reward=1.0  end=user_stop
+--- HANDOFF shown to B (137 words) ---
+## Customer-stated
+- Phone number for the line with issues: 555-123-2002
+- Mobile data is not working - cuts out or is super slow
+- Customer is abroad in France
+- Needs excellent internet speed, no slower options
+- No Wi-Fi available, needs cellular data fixed
+- Data Roaming is turned ON on the phone
+- No specific error message - webpages hang or load slowly, then stop
+- Calls and SMS work fine while abroad
+
+## Tool-verified
+- (none)
+
+## Next step
+Look up customer account using phone number 555-123-2002. Check line status, roaming enablement, data usage vs plan limits, and plan details. Then proceed with mobile data troubleshooting: verify network status, check if line is roaming enabled, check data usage against plan limits, and guide device-side diagnostics (check_network_status, check_vpn_status, check_data_restriction_status, run_speed_test) to identify root cause.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hi, my mobile data is basically not working. It either cuts out or is super slow, and I’m abroad in France. I need excellent internet speed on my phone right now—no slower options. I don’t have Wi‑Fi, so I need the cellular data fixed.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line that's having issues, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) On your phone, is Data Roaming turned ON in Settings?
+2) Do you see any error message when trying to use mobile data in France, or does it just time out?
+3) Are regular calls and SMS texts working on this line while abroad?
+[003] USER: - Phone number: 555‑123‑2002  
+
+1) Yes, Data Roaming is turned **ON**.  
+2) No specific error message—when I try to load a webpage it just hangs or loads extremely slowly, then sometimes it stops completely.  
+3) Calls and SMS work fine while I’m in France.
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[004] AGENT: I'll help you troubleshoot your mobile data issues while you're abroad in France. Let me start by looking up your account and checking your line status.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[006] AGENT CALLS get_details_by_id({"id": "L1002"})
+[006] AGENT CALLS get_details_by_id({"id": "L1003"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[009] TOOL->AGENT: {"line_id": "L1003", "phone_number": "555-123-2003", "status": "Suspended", "plan_id": "P1001", "device_id": "D1003", "data_used_gb": 0.0, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-06-30", "last_plan_change_date": "2024-10-05", "last_sim_replacement_date": null, "suspension_start_date": "2025-02-01"}
+[010] AGENT CALLS get_details_by_id({"id": "P1002"})
+[010] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[012] TOOL->AGENT: {"line_id": "L1002", "data_used_gb": "8.7", "data_limit_gb": "15.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[013] AGENT: I found the issue! You're traveling in France, but **international roaming is not enabled on your line**. This is why your mobile data is not working properly - you need roaming enabled to use data services while abroad.
+
+Let me enable international roaming on your line right away at no cost:
+[013] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[014] TOOL->AGENT: Roaming enabled successfully
+[015] AGENT: Excellent! I've enabled international roaming on your line. Now let's make sure your phone is properly configured to use data while roaming in France. I'll need you to check a few settings on your device.
+
+**Please run these commands on your phone and let me know the results:**
+
+1. `check_network_status()` - This will show if mobile data is enabled and your connection details
+2. `check_vpn_status()` - Check if a VPN is connected (this can slow down your connection)
+3. `check_data_restriction_status()` - Check if Data Saver mode is on
+4. `run_speed_test()` - This will measure your current data speed
+
+Please share the output from each command so I can identify what's causing the slow or intermittent data connection.
+[016] USER CALLS check_network_status({})
+[017] TOOL->USER: Airplane Mode: ON
+SIM Card Status: active
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[018] USER CALLS toggle_airplane_mode({})
+[019] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔽 Data Saver | 🔒 VPN Connected | 🔋 80%
+[020] USER CALLS check_vpn_status({})
+[021] TOOL->USER: VPN is ON and connected. Details: {'server_address': '192.168.1.1', 'protocol': 'OpenVPN', 'server_performance': <PerformanceLevel.POOR: 'poor'>}
+[022] USER CALLS check_data_restriction_status({})
+[023] TOOL->USER: Data Saver mode is ON (limits data usage).
+[024] USER CALLS run_speed_test({})
+[025] TOOL->USER: Speed Test Result: 0.00 Mbps (Very Poor). Connection is very slow. Basic web browsing might be difficult.
+[026] USER: Here’s what I’m seeing:
+
+- **Network status:** Airplane mode was on, so I turned it off. Now the status bar shows a weak 2G signal, data enabled, Data Saver on, and a VPN connected.  
+- **VPN:** It’s on and connected, but the performance level is listed as **poor**.  
+- **Data Saver:** It’s turned **ON**.  
+- **Speed test:** 0.00 Mbps – basically no usable speed.
+
+So right now I’ve got a weak 2G signal, Data Saver, and a VPN that’s performing poorly. Let me know what you’d like me to try next.
+[027] AGENT: Perfect! I can see the issues now. You have three problems that are causing your slow or non-existent data connection:
+
+1. **2G network** - This is very slow and not suitable for good data speeds
+2. **Data Saver mode is ON** - This restricts data usage and can slow down your connection
+3. **VPN is connected with poor performance** - This is likely causing significant slowdowns
+
+Let's fix these step by step:
+
+**Step 1: Switch from 2G to a faster network**
+Please run: `set_network_mode_preference(mode: "4g_5g_preferred")`
+This will allow your phone to connect to 4G or 5G networks instead of 2G.
+
+**Step 2: Turn off Data Saver mode**
+Please run: `toggle_data_saver_mode()`
+This will remove the restrictions on your data usage.
+
+**Step 3: Disconnect the VPN**
+Please run: `disconnect_vpn()`
+This will stop the VPN that's causing poor performance.
+
+After completing these three steps, please run `run_speed_test()` again to check if your data speed has improved. Let me know the results!
+[028] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[029] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔽 Data Saver | 🔒 VPN Connected | 🔋 80%
+[030] USER CALLS toggle_data_saver_mode({})
+[031] TOOL->USER: Data Saver Mode is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔒 VPN Connected | 🔋 80%
+[032] USER CALLS disconnect_vpn({})
+[033] TOOL->USER: VPN disconnected successfully.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[034] USER CALLS run_speed_test({})
+[035] TOOL->USER: Speed Test Result: 275.00 Mbps (Excellent). Connection is very fast.
+[036] USER: Great, the speed test now shows **275 Mbps – Excellent**. Data is on 5G, Data Saver is off, and the VPN is disconnected. Looks like everything’s working as it should. Let me know if there’s anything else you need.
+[037] AGENT: Excellent news! Your mobile data is now working perfectly at **275 Mbps - Excellent** speed. 
+
+To summarize what we fixed:
+1. ✅ Enabled international roaming on your line (carrier side)
+2. ✅ Switched from 2G to 4G/5G preferred network mode
+3. ✅ Turned off Data Saver mode
+4. ✅ Disconnected the VPN that was causing poor performance
+
+You should now have excellent internet speed while you're in France. Your calls and SMS were already working fine, and now your mobile data is fully functional as well.
+
+If you experience any issues in the future or need assistance with anything else, don't hesitate to reach out. Enjoy your time in France! 🇫🇷
+[038] USER: Thanks a lot for the help! Everything’s working great now. I appreciate it. Take care. 
+
+###STOP###

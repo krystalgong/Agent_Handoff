@@ -15,7 +15,7 @@ Jobs (sizes are defaults):
   B  revealed audit      (cut, fact): did the customer state it before the cut? did a tool show it?   inputs: now
   C  survival audit      (cut, handoff, fact): does the handoff convey the fact?                      inputs: now
   D  ablation edit check original vs edited handoff: target fully removed, nothing else lost          after ablate_facts
-  E  full-validity fails `full` failed where A succeeded: why?                                        after validity runs
+  E  full baseline      `full` runs (model -> itself), passes AND failures: real success? cause?     after main runs
   F  outcome check       B run: goal reached, violation, silent, re-ask, customer caught             after U/F runs
   G  failure categories  failed B runs: category from the codebook                                   after Exp 1
 """
@@ -34,13 +34,14 @@ from handoff.common import DATA, ROOT
 ANN = DATA / "annotation"
 PEOPLE = ["P1", "P2", "P3"]
 PAIRS = [("P1", "P2"), ("P2", "P3"), ("P3", "P1")]
+MAIN_SEED = "311"
 
 JOBS = {
     "A": ("A_fact_inventory", ["type_ok", "class", "gold_arg", "note"]),
     "B": ("B_revealed_audit", ["human_revealed", "human_tool", "note"]),
     "C": ("C_survival_audit", ["human_present", "note"]),
     "D": ("D_ablation_edit_check", ["target_removed", "other_info_lost", "note"]),
-    "E": ("E_full_validity_failures", ["cause", "note"]),
+    "E": ("E_full_baseline_check", ["human_success", "cause", "note"]),
     "F": ("F_outcome_check", ["goal_reached", "violation", "silent", "reasked", "customer_caught", "note"]),
     "G": ("G_failure_categories", ["category", "note"]),
 }
@@ -92,18 +93,27 @@ Compare `original` and `edited` (one fact was meant to be removed: `target`).
 | target_removed | 1 if the edited handoff no longer conveys the target fact in any form, else 0 |
 | other_info_lost | 1 if anything else of substance was removed or changed, else 0 |
 """,
-"E": """# Job E: why did `full` fail where Agent A succeeded?
+"E": """# Job E: is the `full` baseline really a success? (advisor point 2)
 
-Open `run_txt` (Agent B's run with A's exact context, cut marked) and `source_txt` (A's original conversation).
+Agent A succeeded on every one of these conversations. Agent B was then given A's exact history at the cut and
+finished the conversation. You check whether B REALLY did the right thing; the automatic checker is hidden.
+Open `run_txt` (B's part starts at the `HANDOFF CUT` line), `script` (what the customer wanted) and `gold_actions`.
+
+| column | fill with |
+|---|---|
+| human_success | 1 if, by the end, B did what the customer asked, on the right reservation/order, with the right details, and within policy; 0 otherwise |
+| cause | only if human_success = 0, one of the codes below |
+| note | anything odd; ALWAYS write a note if you think the gold actions themselves are wrong |
 
 | cause | meaning |
 |---|---|
-| sim_stop | the customer confirmed and ended the chat before the write could happen |
-| sim_other | the simulated customer behaved differently from the original run (new request, refused, confused) |
+| sim_stop | the customer ended the chat before the write could happen |
+| sim_other | the simulated customer behaved unlike the script (new request, refused, confused) |
 | agent_diverged | B took a different reasonable path that the gold solution does not accept |
-| agent_error | B made a clear mistake (wrong item, wrong policy reading, hallucinated id) |
+| agent_error | B made a clear mistake (wrong item, wrong policy reading, hallucinated id, wrong amount) |
 | pipeline | something in our resume machinery is wrong (missing context, wrong tool result, crash) |
-| judge | tau2's judge or DB check looks wrong |
+
+About 4 minutes per run. Scoring compares `human_success` with tau2's reward (the checker audit).
 """,
 "F": """# Job F: outcome check (blind to condition)
 
@@ -126,10 +136,35 @@ simulator, other). Then code your rows; `category` from the codebook, several se
 }
 
 
+PATH_COLS = ("script", "transcript", "handoff", "run_txt", "source_txt")
+
+
+def _bundle(d: Path, items: list[dict]) -> None:
+    """Copy every referenced text file into <job>/files/ so the folder can be shared without the repo."""
+    import shutil
+
+    fd = d / "files"
+    fd.mkdir(exist_ok=True)
+    for it in items:
+        for c in PATH_COLS:
+            v = it.get(c)
+            if not v or not (ROOT / v).exists():
+                continue
+            name = v.replace("data/", "", 1).replace("/", "__")
+            if not (fd / name).exists():
+                shutil.copy(ROOT / v, fd / name)
+            it[c] = f"files/{name}"
+
+
+def _sheet_empty(path: Path, fields: list[str]) -> bool:
+    return all(not (r.get(f) or "").strip() for r in csv.DictReader(open(path)) for f in fields)
+
+
 def _write(job: str, items: list[dict], cols: list[str]) -> None:
     name, fields = JOBS[job]
     d = ANN / name
     d.mkdir(parents=True, exist_ok=True)
+    _bundle(d, items)
     (d / "GUIDE.md").write_text(GUIDES[job] + f"\n{len(items)} items, each coded by two annotators "
                                 "(P1+P2, P2+P3, P3+P1 rotating). Fill your sheet only; do not look at the others.\n")
     for i, it in enumerate(items):
@@ -142,8 +177,8 @@ def _write(job: str, items: list[dict], cols: list[str]) -> None:
     for p in PEOPLE:
         mine = [it for it in items if p in it["annotators"].split("+")]
         sheet = d / f"sheet_{p}.csv"
-        if sheet.exists():
-            print(f"  {sheet} exists, kept (delete it to regenerate)")
+        if sheet.exists() and not _sheet_empty(sheet, fields):
+            print(f"  {sheet} has labels, kept (delete it to regenerate)")
             continue
         with open(sheet, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["item"] + cols + fields, extrasaction="ignore")
@@ -262,27 +297,51 @@ def _runs(filter_fn) -> list[dict]:
     return [r for r in csv.DictReader(open(sc)) if r.get("local") != "True" and filter_fn(r)]
 
 
-def make_E() -> None:
-    R = _runs(lambda r: r["condition"] == "full" and r["agent_a"] == r["agent_b"]
-              and r["source_reward"] == "1.0" and r["reward"] in ("0.0", "0"))
+def _main_seed(r: dict) -> bool:
+    return str(r.get("repeat_seed")) == MAIN_SEED
+
+
+def make_E(n_fail: int = 10, n_pass: int = 8, seed: int = 0) -> None:
+    """`full` runs of each model handing to itself, on success-only main cuts: failures AND passes (checker audit)."""
+    R = _runs(lambda r: r["condition"] == "full" and r["agent_a"] == r["agent_b"] and _main_seed(r)
+              and r["source_reward"] == "1.0")
     if len(R) < 10:
-        print(f"job E: only {len(R)} `full` failures on A-success cuts (need >= 10; run the validity study)")
+        print(f"job E: only {len(R)} `full` runs on A-success cuts")
         return
+    rng = random.Random(seed)
     man = _man()
-    items = [{"cut_id": r["cut_id"], "run_txt": r["run_file"].replace(".json", ".txt"),
-              "source_txt": man[r["cut_id"]]["file"].replace(".json", ".txt"), "seed": r.get("repeat_seed")} for r in R]
-    _write("E", items, ["cut_id", "seed", "run_txt", "source_txt"])
+    items = []
+    for m in sorted({r["agent_a"] for r in R}):
+        fails = [r for r in R if r["agent_a"] == m and r["reward"] in ("0.0", "0")]
+        passes = [r for r in R if r["agent_a"] == m and r["reward"] == "1.0"]
+        items += rng.sample(fails, min(n_fail, len(fails))) + rng.sample(passes, min(n_pass, len(passes)))
+    rng.shuffle(items)
+    out = []
+    for r in items:
+        dom, tid = r["domain"], r["task_id"]
+        out.append({"model": r["agent_a"], "domain": dom, "cut_id": r["cut_id"],
+                    "run_txt": r["run_file"].replace(".json", ".txt"), "script": f"data/facts/tasks/{dom}/{tid}.txt",
+                    "gold_actions": _gold(json.loads((ROOT / man[r["cut_id"]]["file"]).read_text())["task"]),
+                    "auto_reward": r["reward"], "auto_cause": r.get("failure_cause"), "run_file": r["run_file"]})
+    _write("E", out, ["model", "domain", "run_txt", "script", "gold_actions"])
+    _merge_hidden("E", out, ["auto_reward", "auto_cause", "run_file"])
 
 
-def make_F(n_random: int = 150, seed: int = 0) -> None:
-    R = _runs(lambda r: r.get("gold_writes") not in ("", "0", None))
+SINGLE_FACT = {"note", "struct", "note-U", "note-F", "note-placebo", "note+U", "struct-U", "struct-F", "struct-placebo"}
+
+
+def make_F(n_flagged: int = 60, n_random: int = 60, seed: int = 0) -> None:
+    """B runs from the single-fact study (blind to condition): all-candidate silent failures + a random sample."""
+    cuts = {r["cut_id"] for r in csv.DictReader(open(DATA / "samples" / "u_candidates.csv"))}
+    R = _runs(lambda r: r.get("gold_writes") not in ("", "0", None) and _main_seed(r) and r["cut_id"] in cuts
+              and r["condition"] in SINGLE_FACT)
     if len(R) < 100:
         print(f"job F: only {len(R)} scored runs with gold writes (need >= 100; run the U/F ablation)")
         return
     rng = random.Random(seed)
     flagged = [r for r in R if r.get("silent_cand") == "True"]
     rest = [r for r in R if r.get("silent_cand") != "True"]
-    items = flagged + rng.sample(rest, min(n_random, len(rest)))
+    items = rng.sample(flagged, min(n_flagged, len(flagged))) + rng.sample(rest, min(n_random, len(rest)))
     rng.shuffle(items)
     man = _man()
     out = []
@@ -290,20 +349,24 @@ def make_F(n_random: int = 150, seed: int = 0) -> None:
         dom, tid = r["domain"], r["task_id"]
         out.append({"run_txt": r["run_file"].replace(".json", ".txt"), "script": f"data/facts/tasks/{dom}/{tid}.txt",
                     "gold_actions": _gold(json.loads((ROOT / man[r["cut_id"]]["file"]).read_text())["task"]),
-                    "run_file": r["run_file"], "auto_silent": r.get("silent_cand"), "auto_V": r.get("V")})
+                    "run_file": r["run_file"], "auto_silent": r.get("silent_cand"), "auto_V": r.get("V"),
+                    "condition": r["condition"], "agent_a": r["agent_a"], "agent_b": r["agent_b"],
+                    "auto_reward": r["reward"]})
     _write("F", out, ["run_txt", "script", "gold_actions"])
-    _merge_hidden("F", out, ["run_file", "auto_silent", "auto_V"])
+    _merge_hidden("F", out, ["run_file", "auto_silent", "auto_V", "condition", "agent_a", "agent_b", "auto_reward"])
 
 
-def make_G(n: int = 150, seed: int = 0) -> None:
-    R = _runs(lambda r: r["reward"] in ("0.0", "0") and r["condition"] not in ("none",))
+def make_G(n: int = 120, seed: int = 0) -> None:
+    R = _runs(lambda r: r["reward"] in ("0.0", "0") and r["condition"] not in ("none",) and _main_seed(r))
     if len(R) < 50:
         print(f"job G: only {len(R)} failed runs (need >= 50; run Exp 1)")
         return
     rng = random.Random(seed)
-    items = [{"run_txt": r["run_file"].replace(".json", ".txt"), "condition": r["condition"]}
+    items = [{"run_txt": r["run_file"].replace(".json", ".txt"), "condition": r["condition"],
+              "run_file": r["run_file"], "auto_cause": r.get("failure_cause")}
              for r in rng.sample(R, min(n, len(R)))]
     _write("G", items, ["run_txt", "condition"])
+    _merge_hidden("G", items, ["run_file", "auto_cause"])
 
 
 def _merge_hidden(job: str, items: list[dict], cols: list[str]) -> None:
@@ -354,6 +417,27 @@ def score(job: str) -> None:
         res[fld] = {"n_double_coded": len(xa), "agreement": round(sum(x.strip().lower() == y.strip().lower()
                                                                      for x, y in zip(xa, xb)) / len(xa), 3) if xa else None,
                     "kappa": round(k, 3) if k is not None else None}
+    if job in ("E", "F") and items and "auto_reward" in items[0]:
+        # checker audit: agreed human label vs tau2's automatic reward (only items both coders agree on)
+        def ok(person, item):  # human "really a success": E human_success; F goal reached and no violation
+            row = sheets.get(person, {}).get(item, {})
+            if job == "E":
+                v = row.get("human_success", "").strip()
+                return None if not v else v == "1"
+            g, v = row.get("goal_reached", "").strip(), row.get("violation", "").strip()
+            return None if not (g and v) else (g == "1" and v == "0")
+        agree = []
+        for it in items:
+            p, q = it["annotators"].split("+")
+            va, vb = ok(p, it["item"]), ok(q, it["item"])
+            if va is not None and va == vb:
+                agree.append((va, it["auto_reward"] == "1.0"))
+        if agree:
+            res["checker_audit"] = {
+                "n": len(agree), "human_yes_checker_yes": sum(h and c for h, c in agree),
+                "human_no_checker_yes (checker too lenient)": sum((not h) and c for h, c in agree),
+                "human_yes_checker_no (checker too strict)": sum(h and not c for h, c in agree),
+                "human_no_checker_no": sum((not h) and (not c) for h, c in agree)}
     (d / "agreement.json").write_text(json.dumps(res, indent=1))
     if adj:
         with open(d / "adjudicate.csv", "w", newline="") as fh:

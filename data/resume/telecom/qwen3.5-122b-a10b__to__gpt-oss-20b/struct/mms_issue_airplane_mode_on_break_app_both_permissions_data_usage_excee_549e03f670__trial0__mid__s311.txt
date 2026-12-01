@@ -1,0 +1,281 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_airplane_mode_on_break_app_both_permissions_data_usage_excee_549e03f670__trial0__mid  condition=struct  A=qwen3.5-122b-a10b  B=gpt-oss-20b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (205 words) ---
+## Customer-stated
+- Customer name: Priya (full name: Priya Patil)
+- Phone number: 555-123-2002
+- Customer ID: C1001
+- Currently in France (roaming)
+- MMS failing for a few hours with error: 'Sending...' then 'Message failed to send'
+- Mobile data works fine when Wi-Fi is off (can browse web and use apps)
+- Line having MMS issue is associated with phone number 555-123-2002
+
+## Tool-verified
+- Customer account status: Active
+- Customer has 3 lines: L1001, L1002, L1003
+- Line L1001 phone number: 555-123-2001, status: Active, roaming_enabled: false
+- Line L1001 contract end date: 2026-12-31 (not expired)
+- Line L1001 data used: 3.2 GB, data refueling: 0.0 GB
+
+## Commitments and confirmations
+- Agent A identified the customer and retrieved account/line information
+- Agent A confirmed customer is in France and mobile data works without Wi-Fi
+
+## Next step
+Agent B should: 1) Look up details for lines L1002 and L1003 to find the line matching phone number 555-123-2002, 2) Check if that line has roaming_enabled status, 3) If roaming is disabled, enable it per policy, 4) Then troubleshoot MMS by checking device settings (APN/MMSC, network mode, Wi-Fi Calling, app permissions) since customer is roaming and MMS requires correct APN settings for international use
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m Priya. I’ve been trying to send an MMS for a few hours and it just won’t go through. I’m currently in France. Can you help me get it working?
+[002] AGENT: 
+
+Hello Priya! I can help with that. First, I need to identify your account. Please share one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) Are you currently in France right now?
+2) When you turn off Wi‑Fi, can you browse the web or use apps on mobile data?
+3) Do you see any specific error when the MMS fails (e.g., "sending… then failed")?
+[003] USER: Sure.
+
+1) Yes, I’m in France right now.  
+2) When I turn off Wi‑Fi and use mobile data, I can browse the web and use apps just fine.  
+3) When I try to send an MMS, the messaging app shows “Sending…” for a few seconds and then it fails with a “Message failed to send” error.
+
+My phone number is 555‑123‑2002.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Priya Patil", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT: Great, roaming is now enabled for your line.  
+To get MMS working while you’re in France, let’s check a few settings on your phone:
+
+1. **APN / MMSC settings** – These need to be correct for international MMS.  
+2. **Network mode** – MMS requires at least a 3G/4G connection.  
+3. **Wi‑Fi Calling** – If it’s on, it can sometimes interfere with MMS.  
+4. **Messaging app permissions** – The app needs storage and SMS permissions.
+
+Could you please run the following checks on your phone and share the results?
+
+- `check_apn_settings()`  
+- `check_network_status()` (or `check_network_mode_preference()`)  
+- `check_wifi_calling_status()`  
+- `check_app_permissions(app_name="messaging")`
+
+Once I have that information, I can guide you through any necessary changes.
+[013] USER CALLS check_apn_settings({})
+[014] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[015] USER CALLS check_network_status({})
+[016] TOOL->USER: Airplane Mode: ON
+SIM Card Status: active
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[017] USER CALLS check_network_mode_preference({})
+[018] TOOL->USER: Network Mode Preference: 4g_5g_preferred
+[019] USER CALLS check_wifi_calling_status({})
+[020] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[021] USER CALLS check_app_permissions({"app_name": "messaging"})
+[022] TOOL->USER: App 'messaging' has permission for: phone.
+[023] USER: Okay, that explains a lot.
+
+1. **Airplane mode** – It’s ON, so the phone can’t reach any cellular network. I need to turn that off.  
+2. **Data roaming** – Since I’m abroad, I’ll need roaming turned on once the phone is out of airplane mode.  
+3. **Messaging app permission** – It only has the “phone” permission. I’ll need to grant it storage permission so it can attach pictures for MMS.
+
+Can you walk me through turning off airplane mode, enabling data roaming, and granting storage permission to the messaging app? (If you need me to run any other checks after those steps, just let me know.)
+[024] AGENT: Sure thing! Let’s get your phone back in service and ready to send MMS.
+
+---
+
+### 1️⃣ Turn off Airplane Mode  
+1. Swipe down from the top of the screen to open the quick‑settings panel.  
+2. Look for the airplane‑mode icon (✈️).  
+3. Tap it so the icon turns gray (off).  
+   *If you’re on iOS, go to **Settings → Airplane Mode** and toggle it off.*
+
+---
+
+### 2️⃣ Enable Data Roaming  
+Once airplane mode is off, you’ll need to make sure data roaming is turned on so your phone can use the network in France.
+
+**On Android**  
+1. Open **Settings** → **Network & Internet** → **Mobile network**.  
+2. Find **Data roaming** and toggle it ON.  
+
+**On iOS**  
+1. Open **Settings** → **Cellular** → **Cellular Data Options**.  
+2. Toggle **Data Roaming** ON.
+
+---
+
+### 3️⃣ Grant Storage Permission to the Messaging App  
+The messaging app needs storage access to attach photos or videos.
+
+**On Android**  
+1. Open **Settings** → **Apps & notifications** → **See all apps**.  
+2. Find and tap **Messaging** (or the name of your default messaging app).  
+3. Tap **Permissions**.  
+4. Toggle **Storage** ON (you may also want to ensure **SMS** is granted).  
+
+**On iOS**  
+1. Open **Settings** → **Privacy** → **Photos**.  
+2. Find your messaging app and set it to **Read & Write** (or **All Photos**).  
+3. Also check **Settings** → **Privacy** → **Microphone** if you plan to send audio.
+
+---
+
+### 4️⃣ Test MMS  
+- Open the Messaging app.  
+- Try sending a picture or video to a contact.  
+- It should now show “Sending…” and then deliver the MMS.
+
+---
+
+If you still see “Message failed to send” after these steps, let me know and we can double‑check the APN/MMSC settings or try resetting them. Happy texting!
+[025] USER: I’ve turned off airplane mode, enabled data roaming, and given the Messaging app storage permission.  
+
+When I try to send a picture now, it still says “Message failed to send.”  
+
+What should we check next?
+[026] AGENT CALLS check_apn_settings({"device_name": "user_phone"})
+[027] TOOL->AGENT: Error: Tool 'check_apn_settings' not found.
+[028] AGENT: Thanks for updating the settings.  
+The next step is to make sure your phone’s APN (Access Point Name) and MMSC (Multimedia Messaging Service Center) settings are correct for international MMS. These settings are what the carrier uses to route MMS messages abroad.
+
+Could you please run the following check on your phone and share the result?
+
+- `check_apn_settings()`
+
+If you’re not sure how to do that, let me know and I’ll walk you through it.
+[029] USER CALLS check_apn_settings({})
+[030] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[031] USER: The APN name is “internet” and the MMSC URL is http://mms.carrier.com/mms/wapenc, just like the default settings.  
+
+What should I try next to get MMS working?
+[032] AGENT CALLS check_network_mode_preference({})
+[033] TOOL->AGENT: Error: Tool 'check_network_mode_preference' not found.
+[034] AGENT CALLS check_network_status({"device_name": "user_phone"})
+[035] TOOL->AGENT: Error: Tool 'check_network_status' not found.
+[036] AGENT: Let’s try a quick reset of the APN settings and then reboot the phone. This often fixes MMS issues when the carrier’s international settings are slightly off.
+
+**Step 1 – Reset APN Settings**  
+1. Open **Settings** → **Network & Internet** (or **Connections**).  
+2. Tap **Mobile network** → **Access Point Names**.  
+3. Tap the three‑dot menu (⋮) and choose **Reset to default** (or **Reset APN**).  
+4. Confirm the reset.
+
+**Step 2 – Reboot the Phone**  
+After the reset, restart your device so the new APN settings take effect.
+
+**Step 3 – Test MMS Again**  
+Open the Messaging app, attach a picture, and send it.
+
+---
+
+If the MMS still fails, let me know. We’ll then check the Wi‑Fi Calling setting and the messaging app’s permissions one more time.
+[037] USER: Sure, I’ll reset the APN settings first.
+
+(Executing the APN reset…)
+[038] AGENT CALLS reset_apn_settings({})
+[039] TOOL->AGENT: Error: Tool 'reset_apn_settings' not found.
+[040] AGENT: It looks like the reset command isn’t available in this environment, so let’s do it manually on your phone.
+
+**Reset APN Settings (manual)**  
+1. Open **Settings** → **Network & Internet** (or **Connections**).  
+2. Tap **Mobile network** → **Access Point Names**.  
+3. Tap the three‑dot menu (⋮) and choose **Reset to default** (or **Reset APN**).  
+4. Confirm the reset.
+
+After you’ve done that, please reboot your phone and then try sending the MMS again. Let me know how it goes!
+[041] USER CALLS reboot_device({})
+[042] TOOL->USER: Restarting network services...
+Status Bar: ✈️ Airplane Mode | 🔋 80%
+[043] USER CALLS check_network_status({})
+[044] TOOL->USER: Airplane Mode: ON
+SIM Card Status: active
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[045] USER: The phone rebooted, but it’s back in airplane mode again, so there’s still no cellular connection.  
+
+What should I do next?
+[046] AGENT CALLS toggle_airplane_mode({"device_name": "user_phone", "state": "off"})
+[047] TOOL->AGENT: Error: Tool 'toggle_airplane_mode' not found.
+[048] AGENT: It sounds like the phone is automatically re‑entering Airplane Mode after the reboot. Let’s make sure it stays off and that the device actually connects to the cellular network.
+
+**1️⃣ Turn Airplane Mode OFF**  
+- Swipe down from the top of the screen to open the quick‑settings panel.  
+- Tap the airplane‑mode icon (✈️) so it turns gray (off).  
+  *If you’re on iOS, go to **Settings → Airplane Mode** and toggle it off.*
+
+**2️⃣ Verify Cellular Connection**  
+After you turn it off, wait a few seconds and look at the status bar.  
+You should see a signal‑strength icon (e.g., 📶³ or 📶⁴) and the network name (e.g., “Carrier 4G”).  
+If you still see no signal, try the following:
+
+- **Reseat the SIM card**  
+  1. Power off the phone.  
+  2. Remove the SIM card tray, take out the SIM, then reinsert it.  
+  3. Power the phone back on.
+
+- **Check that the SIM is active**  
+  1. Open **Settings** → **Network & Internet** → **Mobile network** → **SIM status**.  
+  2. It should say “Active.” If it says “Missing” or “Locked,” follow the on‑screen prompts to fix it.
+
+**3️⃣ Confirm Data Roaming is ON**  
+- Go to **Settings** → **Network & Internet** → **Mobile network** → **Data roaming** and make sure it’s toggled ON.
+
+**4️⃣ Test a Simple Call or Text**  
+- Try making a regular voice call or sending a plain SMS to a friend.  
+  If that works, your cellular connection is back.
+
+Once you have a stable cellular connection, try sending the MMS again. Let me know what you see in the status bar and whether the MMS sends successfully.
+[049] USER CALLS toggle_airplane_mode({})
+[050] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[051] USER CALLS check_network_status({})
+[052] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[053] USER CALLS toggle_roaming({})
+[054] TOOL->USER: Data Roaming is now ON.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[055] USER: I’ve turned off airplane mode, the signal is now excellent on 5G, and I’ve enabled data roaming.  
+
+I’ll try sending a picture via MMS now.
+[055] USER CALLS can_send_mms({})
+[056] TOOL->USER: Your messaging app cannot send MMS messages.
+[057] USER: I still can’t send the MMS – the app still says it can’t send it.
+[058] AGENT CALLS check_wifi_calling_status({})
+[059] TOOL->AGENT: Error: Tool 'check_wifi_calling_status' not found.
+[060] AGENT CALLS transfer_to_human_agents({"summary": "Customer Priya Patil in France cannot send MMS after troubleshooting; likely need escalation."})
+[061] TOOL->AGENT: Transfer successful
+[062] AGENT: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[063] USER: ###TRANSFER###

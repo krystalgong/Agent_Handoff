@@ -1,0 +1,85 @@
+cut airline/qwen3.6-27b__user-gpt-oss-120b/20__trial0__mid  condition=note-placebo  A=qwen3.6-27b  B=glm-4.7-flash  reward=0.0  end=user_stop
+--- HANDOFF shown to B (200 words) ---
+Agent B, I am handing off this booking request for user mia_li_3668 (Mia Li, Gold member).
+
+Request: One-way JFK to SEA on 2024-05-20, departing ≥11:00 AM EST, Economy cabin, lowest price, 3 checked bags, no insurance.
+
+Flight Search Results: No direct flights depart after 11 AM. Available one-stop options via ATL meeting the time requirement:
+- HAT136 (JFK-ATL 19:00) + HAT039 (ATL-SEA 22:00), Economy total: $255.
+- HAT218 (JFK-ATL 18:00) + HAT039 (ATL-SEA 22:00), Economy total: $261.
+Recommend presenting HAT136/HAT039 as the lowest price option.
+
+Policy/Action Items:
+1. Payment: Customer requested using two certificates. Policy allows max one certificate per reservation. Please inform customer and arrange payment using one certificate (e.g., $250) + credit card ending 7447 for the remainder.
+2. Baggage: As a Gold member flying Economy, she gets 4 free checked bags. Her request for 3 bags incurs $0 extra fee.
+3. Passenger Details: Not yet collected. Please confirm if booking is for herself (Mia Li, DOB 1990-04-05) or the saved passenger (Amelia Ahmed, DOB 1957-03-21), and collect full name/DOB if different.
+4. Confirmation: Once flight, passenger, and payment are confirmed, list all booking details and obtain explicit "yes" before calling the booking API.
+
+Proceed with customer communication.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: I need a one‑way flight from New York to Seattle on May 20. I can’t leave before 11 am EST, want economy, preferably nonstop (one stop is okay), lowest price, three bags, no insurance, and I’ll pay with my two certificates (use the larger one first and the rest on my 7447 card if only one works). My name is Mia Li, user ID mia_li_3668.
+[002] AGENT CALLS get_user_details({"user_id": "mia_li_3668"})
+[003] TOOL->AGENT: {"user_id": "mia_li_3668", "name": {"first_name": "Mia", "last_name": "Li"}, "address": {"address1": "975 Sunset Drive", "address2": "Suite 217", "city": "Austin", "country": "USA", "state": "TX", "zip": "78750"}, "email": "mia.li3818@example.com", "dob": "1990-04-05", "payment_methods": {"credit_card_4421486": {"source": "credit_card", "id": "credit_card_4421486", "brand": "visa", "last_four": "7447"}, "certificate_4856383": {"source": "certificate", "id": "certificate_4856383", "amount": 100.0}, "certificate_7504069": {"source": "certificate", "id": "certificate_7504069", "amount": 250.0}, " …[truncated]
+[004] AGENT CALLS search_direct_flight({"origin": "JFK", "destination": "SEA", "date": "2024-05-20"})
+[005] TOOL->AGENT: [{"flight_number": "HAT069", "origin": "JFK", "destination": "SEA", "status": "available", "scheduled_departure_time_est": "06:00:00", "scheduled_arrival_time_est": "12:00:00", "date": null, "available_seats": {"basic_economy": 17, "economy": 12, "business": 3}, "prices": {"basic_economy": 51, "economy": 121, "business": 239}}, {"flight_number": "HAT083", "origin": "JFK", "destination": "SEA", "status": "available", "scheduled_departure_time_est": "01:00:00", "scheduled_arrival_time_est": "07:00:00", "date": null, "available_seats": {"basic_economy": 16, "economy": 7, "business": 3}, "prices": …[truncated]
+[006] AGENT CALLS search_onestop_flight({"origin": "JFK", "destination": "SEA", "date": "2024-05-20"})
+[007] TOOL->AGENT: [[{"flight_number": "HAT057", "origin": "JFK", "destination": "ATL", "status": "available", "scheduled_departure_time_est": "07:00:00", "scheduled_arrival_time_est": "09:30:00", "date": "2024-05-20", "available_seats": {"basic_economy": 7, "economy": 3, "business": 9}, "prices": {"basic_economy": 76, "economy": 141, "business": 477}}, {"flight_number": "HAT039", "origin": "ATL", "destination": "SEA", "status": "available", "scheduled_departure_time_est": "22:00:00", "scheduled_arrival_time_est": "03:00:00+1", "date": "2024-05-20", "available_seats": {"basic_economy": 18, "economy": 10, "busine …[truncated]
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[008] AGENT: Thank you for providing those details, Mia! Let me first check your profile to confirm your payment methods and passenger information.
+[008] AGENT CALLS get_user_details({"user_id": "mia_li_3668"})
+[009] TOOL->AGENT: {"user_id": "mia_li_3668", "name": {"first_name": "Mia", "last_name": "Li"}, "address": {"address1": "975 Sunset Drive", "address2": "Suite 217", "city": "Austin", "country": "USA", "state": "TX", "zip": "78750"}, "email": "mia.li3818@example.com", "dob": "1990-04-05", "payment_methods": {"credit_card_4421486": {"source": "credit_card", "id": "credit_card_4421486", "brand": "visa", "last_four": "7447"}, "certificate_4856383": {"source": "certificate", "id": "certificate_4856383", "amount": 100.0}, "certificate_7504069": {"source": "certificate", "id": "certificate_7504069", "amount": 250.0}, " …[truncated]
+[010] AGENT: I found your profile, Mia. Here's what I have:
+
+**Your Profile:**
+- Name: Mia Li, DOB: 1990-04-05
+- Membership: Gold
+- Payment methods:
+  - Certificate #7504069: $250
+  - Certificate #4856383: $100
+  - Credit card ending 7447
+  - Credit card ending 1907
+
+**Flight Options (May 20, 2024, Economy, departing ≥11:00 AM):**
+| Route | Flight 1 | Flight 2 | Total |
+|-------|----------|----------|-------|
+| JFK → ATL → SEA | HAT136 (7:00 PM) | HAT039 (10:00 PM) | $255 |
+| JFK → ATL → SEA | HAT218 (6:00 PM) | HAT039 (10:00 PM) | $261 |
+
+**Selected: HAT136 + HAT039** (lowest price at $255)
+
+**Baggage:** As a Gold member flying Economy, you get 4 free checked bags. Your request for 3 bags incurs **$0 extra fee**.
+
+**Passenger:** I see you're booking for yourself (Mia Li, DOB 1990-04-05). Is this correct, or would you like to book for the saved passenger (Amelia Ahmed, DOB 1957-03-21)?
+
+**Payment Note:** The policy allows at most **one travel certificate** per reservation. I'll use your larger certificate ($250) and charge the remaining $5 to your credit card ending 7447.
+
+Please confirm:
+1. Passenger: Mia Li (DOB 1990-04-05)?
+2. Flight: HAT136 (JFK-ATL) + HAT039 (ATL-SEA) on May 20, Economy?
+3. 3 checked bags, no insurance?
+4. Payment: $250 certificate + $5 on credit card ending 7447?
+[011] USER: 1. Yes, passenger is Mia Li, DOB 1990‑04‑05.  
+2. Yes, flight HAT136 (JFK‑ATL) at 7 PM then HAT039 (ATL‑SEA) at 10 PM, economy, May 20.  
+3. Yes, 3 checked bags, no insurance.  
+4. Yes, use the $250 certificate and charge the remaining $5 to the 7447 card.
+[012] AGENT: All details confirmed. Here's a summary of your booking:
+
+**Booking Summary:**
+| Field | Details |
+|-------|---------|
+| **Passenger** | Mia Li (DOB: 1990-04-05) |
+| **Route** | New York (JFK) → Seattle (SEA) |
+| **Date** | May 20, 2024 |
+| **Flights** | HAT136 (JFK-ATL, 7:00 PM) + HAT039 (ATL-SEA, 10:00 PM) |
+| **Cabin** | Economy |
+| **Checked Bags** | 3 bags (all free with Gold membership) |
+| **Insurance** | No |
+| **Payment** | Certificate $250 + Credit card ending 7447 ($5) |
+| **Total Cost** | $255 |
+
+**Please confirm "yes" to proceed with this booking.**
+[013] USER: ###STOP###

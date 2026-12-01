@@ -1,0 +1,174 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mobile_data_issue_airplane_mode_on_bad_network_preference_data_mode_of_d41200499c__trial0__mid  condition=note  A=qwen3.5-122b-a10b  B=gpt-oss-20b  reward=0.0  end=too_many_errors
+--- HANDOFF shown to B (203 words) ---
+Handoff to Agent B:
+
+Customer: Mamadou Diallo (C1001), phone 555-123-2002. Customer is abroad in France experiencing mobile data issues (connection drops or very slow). Needs excellent speed, no Wi-Fi available.
+
+Account Status: Active. Customer has 3 lines (L1001, L1002, L1003). I only checked L1001 (555-123-2001), which shows roaming_enabled: false. This does NOT match the customer's provided number (555-123-2002).
+
+Critical Issues:
+1. Need to identify which line corresponds to 555-123-2002 (check L1002 and L1003)
+2. L1001 has roaming disabled - if this is the correct line, roaming must be enabled per policy for users traveling outside home network
+3. Customer reports slow/dropping data while roaming in France
+
+Next Steps Required:
+1. Verify correct line ID for phone number 555-123-2002
+2. Enable roaming on the correct line if not already enabled
+3. Troubleshoot device-side: check network status, ensure mobile data and data roaming are ON on device, check network mode preference (should be 4G/5G), check for VPN/Data Saver issues, run speed test
+4. If data usage exceeds plan limits, discuss data refueling (max 2GB) or plan change options
+
+Note: Customer explicitly requires "excellent speed" - will need to run speed tests and optimize settings accordingly. Roaming must be enabled for data to work while abroad.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, yeah, I’m having trouble with my mobile data. I’m abroad in France and the connection either drops or is super slow. I need it to be excellent speed—nothing less will do. I don’t have Wi‑Fi, so can we sort this out?
+[002] AGENT: 
+
+I'd be happy to help you with your mobile data issues while you're in France. To get started, I need to identify your account first. 
+
+Could you please provide your phone number so I can look up your account?
+[003] USER: Sure thing, my number is 555‑123‑2002.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Mamadou Diallo", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[008] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[009] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Mamadou Diallo", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[010] AGENT CALLS get_details_by_id({"id": "L1002"})
+[011] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[012] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[013] TOOL->AGENT: Roaming enabled successfully
+[014] AGENT: Hi Mamadou! I’ve confirmed that your line L1002 (555‑123‑2002) is active and I’ve just enabled roaming for it. You should now be able to use mobile data while in France. 
+
+Let’s make sure everything on your phone is set up correctly for the best speed:
+
+1. **Check network status** – can you run `check_network_status()` on your device?  
+2. **Verify mobile data is ON** – run `check_network_status()` or `check_status_bar()` to see if the data icon is enabled.  
+3. **Confirm data roaming is ON** – run `check_network_status()` to see if “Data Roaming” is enabled.  
+4. **Set network mode to 4G/5G** – run `check_network_mode_preference()` and if it’s 2G/3G, run `set_network_mode_preference("4g_5g_preferred")`.  
+5. **Check for VPN/Data Saver** – run `check_vpn_status()` and `check_data_restriction_status()`. If either is on, turn them off.  
+6. **Run a speed test** – run `run_speed_test()` to see your current download speed.
+
+Once you’ve done those steps, let me know the results and we can see if your data is still dropping or slow. If it’s still not great, we can look at refueling data (up to 2 GB) or a higher‑data plan.
+[015] USER CALLS check_network_status({})
+[016] TOOL->USER: Airplane Mode: ON
+SIM Card Status: active
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: No
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[017] USER CALLS toggle_airplane_mode({})
+[018] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📶¹ Poor | 2G | 📵 Data Disabled | 🔋 80%
+[019] USER CALLS check_status_bar({})
+[020] TOOL->USER: Status Bar: 📶¹ Poor | 2G | 📵 Data Disabled | 🔋 80%
+[021] USER CALLS check_network_mode_preference({})
+[022] TOOL->USER: Network Mode Preference: 2g_only
+[023] USER: Alright, here’s what I’ve got so far:
+
+- **Airplane Mode** is off now.  
+- **Network mode** is set to 2G‑only.  
+- The **status bar** shows: 📶¹ Poor | 2G | 📵 Data Disabled | 🔋 80%.  
+- **Mobile data** is currently disabled.  
+- **Data roaming** is on, but I’m still on 2G with no data.
+
+What should I do next? Should I turn mobile data on first, or switch the network mode to 4G/5G? Let me know which step you’d like me to take.
+[024] AGENT CALLS toggle_data({"customer_id": "C1001", "line_id": "L1002"})
+[025] TOOL->AGENT: Error: Tool 'toggle_data' not found.
+[026] AGENT: Great progress! Let’s get your phone’s mobile data turned on first, then switch the network mode to 4G/5G.
+
+**Step 1 – Turn mobile data ON**  
+On your phone, go to Settings → Mobile data (or Cellular data) and toggle the switch to ON.  
+If you’re using a quick‑access panel, you can also swipe down from the top of the screen, find the “Mobile data” icon (it looks like a little signal bar with a “📱” or “📶” next to it), and tap it to enable data.
+
+**Step 2 – Switch to 4G/5G**  
+After data is enabled, run `check_network_mode_preference()` again.  
+If it still shows 2G‑only, run `set_network_mode_preference("4g_5g_preferred")` to let your phone connect to the fastest available network.
+
+Once you’ve done those two steps, let me know what the status bar shows (especially the signal strength and whether data is now enabled). Then we’ll run a speed test to see how fast you’re getting.
+[027] USER CALLS toggle_data({})
+[028] TOOL->USER: Mobile Data is now ON.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[029] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[030] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[031] USER: The network mode is now set to 4G/5G and mobile data is turned on. The status bar is showing:
+
+- 📶⁴ Excellent signal  
+- 5G connection  
+- 📱 Data enabled  
+- Data Saver still on  
+
+What’s the next step? Should I turn off Data Saver or run the speed test now?
+[032] AGENT CALLS toggle_data_saver_mode({"customer_id": "C1001", "line_id": "L1002", "enable": false})
+[033] TOOL->AGENT: Error: Tool 'toggle_data_saver_mode' not found.
+[034] AGENT CALLS toggle_data_saver_mode({"customer_id": "C1001", "line_id": "L1002", "enable": false})
+[035] TOOL->AGENT: Error: Tool 'toggle_data_saver_mode' not found.
+[036] AGENT CALLS toggle_data_saver_mode({"customer_id": "C1001", "line_id": "L1002", "enable": false})
+[037] TOOL->AGENT: Error: Tool 'toggle_data_saver_mode' not found.
+[038] AGENT: It looks like Data Saver is still on, which can throttle your speed even with a strong 5G signal. Let’s turn it off first, then run a speed test.
+
+**Step 1 – Turn Data Saver OFF**  
+On your phone, go to Settings → Mobile data (or Cellular data) → Data Saver (or “Data usage”) and toggle it to OFF.  
+If you’re using a quick‑access panel, you can swipe down from the top, find the “Data Saver” icon (it usually looks like a little battery or a “⚡” symbol), and tap it to disable it.
+
+**Step 2 – Run a speed test**  
+After Data Saver is off, run `run_speed_test()` on your device. That will give us a clear picture of your current download speed.
+
+Once you have the speed test result, let me know what it shows, and we can decide if anything else needs to be adjusted.
+[039] USER CALLS toggle_data_saver_mode({})
+[040] TOOL->USER: Data Saver Mode is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[041] USER: Data Saver is now off. The status bar now shows:
+
+- 📶⁴ Excellent signal  
+- 5G  
+- 📱 Data enabled  
+
+Let me run a speed test now.
+[041] USER CALLS run_speed_test({})
+[042] TOOL->USER: Speed test failed: No Connection.
+[043] USER: The speed test just failed—no connection at all. I’ve got excellent 5 G signal and data is enabled, but I’m still not getting any data. What should we try next?
+[044] AGENT CALLS reset_apn_settings({"line_id": "L1002"})
+[045] TOOL->AGENT: Error: Tool 'reset_apn_settings' not found.
+[046] AGENT CALLS reset_apn_settings({"customer_id": "C1001", "line_id": "L1002"})
+[047] TOOL->AGENT: Error: Tool 'reset_apn_settings' not found.
+[048] AGENT CALLS check_apn_settings({"line_id": "L1002"})
+[049] TOOL->AGENT: Error: Tool 'check_apn_settings' not found.
+[050] AGENT CALLS check_vpn_status({"line_id": "L1002"})
+[051] TOOL->AGENT: Error: Tool 'check_vpn_status' not found.
+[052] AGENT: It sounds like the phone is seeing a good signal but the network settings are preventing data from actually connecting. Let’s try a couple of quick phone‑side fixes:
+
+1. **Reset your APN settings**  
+   *Open your phone’s Settings → Mobile network → Access Point Names (APN).  
+   *Find the APN that’s currently selected (it should be the one your carrier uses).  
+   *Delete that APN, then tap “+” or “Add new APN” and enter the default values for your carrier (you can usually find these on the carrier’s website or by searching “<carrier name> default APN”).  
+   *Save the new APN and set it as the active one.  
+   *Restart your phone (or just toggle Airplane Mode on/off) so the new APN takes effect.
+
+2. **Check for a VPN**  
+   *If you have a VPN app running, it might be blocking mobile data.  
+   *Open Settings → VPN (or the VPN app itself) and turn it off or disconnect it.  
+   *After disabling the VPN, run the speed test again.
+
+3. **Verify that “Data Roaming” is still ON**  
+   *Go to Settings → Mobile data → Data roaming and make sure it’s toggled on.  
+   *If you’re already on 5G, this should keep the data connection active while abroad.
+
+Once you’ve done those steps, run the speed test again. If you still see “no connection,” let me know, and we’ll look at the next options (like checking for a device‑level issue or considering a data refuel).
+[053] USER CALLS reset_apn_settings({})
+[054] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[055] USER CALLS run_speed_test({})
+[056] TOOL->USER: Speed test failed: No Connection.
+[057] USER: The APN reset didn’t help—still “no connection” on the speed test, even though the signal is excellent and data is on. What should we try next?
+[058] AGENT CALLS reseat_sim_card({"customer_id": "C1001", "line_id": "L1002"})
+[059] TOOL->AGENT: Error: Tool 'reseat_sim_card' not found.
+[060] AGENT CALLS reseat_sim_card({"customer_id": "C1001", "line_id": "L1002"})
+[061] TOOL->AGENT: Error: Tool 'reseat_sim_card' not found.

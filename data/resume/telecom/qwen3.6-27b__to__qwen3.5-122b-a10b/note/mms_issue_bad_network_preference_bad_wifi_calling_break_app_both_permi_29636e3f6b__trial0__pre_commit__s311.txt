@@ -1,0 +1,187 @@
+cut telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_bad_network_preference_bad_wifi_calling_break_app_both_permi_29636e3f6b__trial0__pre_commit  condition=note  A=qwen3.6-27b  B=qwen3.5-122b-a10b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (116 words) ---
+Handoff for John Smith (C1001, 555-123-2002).
+Issue: MMS failing while abroad in France. Customer reports calls, SMS, and mobile data work.
+Line L1002 Details: Status Active, Roaming Enabled: FALSE, Data Used: 15.1GB.
+APN Check Result: Name "internet", MMSC "http://mms.carrier.com/mms/wapenc".
+
+Critical Actions for Agent B:
+1. Enable roaming on line L1002. Policy requires enabling roaming at no cost for users traveling outside the home network.
+2. Retrieve Plan P1002 details. Check if 15.1GB usage exceeds the plan's data limit. If exceeded, data connectivity may be lost. Offer data refueling (max 2GB) or plan change.
+3. After enabling roaming, ask customer to test MMS. If it still fails, guide them to reset APN settings and reboot the device.
+---
+NOTE: grace turn used (customer confirmed and stopped; B was allowed to finish the confirmed write)
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Yeah, hi. I’ve been trying to send MMS messages for a few hours and nothing goes through. I’m abroad in France and need to get it working so I can actually send a picture. Can you help?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, can you confirm: when you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data? And do regular texts (SMS) and calls work?
+[003] USER: My number is 555‑123‑2002.  
+
+When I turn off Wi‑Fi, I can browse the web and use apps over mobile data just fine. SMS texts and calls work without any problem.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT: 
+
+Thanks, John. Since your mobile data and calls are working while abroad, let's focus on the MMS configuration. MMS relies heavily on correct APN settings (specifically the MMSC URL).
+
+Please run `check_apn_settings()` on your phone and let me know exactly what it shows for the APN name and MMSC URL.
+[007] USER CALLS check_apn_settings({})
+[008] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[009] USER: The APN name is **internet** and the MMSC URL is **http://mms.carrier.com/mms/wapenc**.
+[010] AGENT CALLS get_details_by_id({"id": "L1001"})
+[011] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[012] AGENT CALLS get_details_by_id({"id": "L1002"})
+[013] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[014] AGENT CALLS get_customer_by_id({"customer_id": "C1001"})
+[015] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[016] AGENT CALLS get_details_by_id({"id": "L1002"})
+[017] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[018] AGENT CALLS get_details_by_id({"id": "P1002"})
+[019] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[020] AGENT: 
+
+I can see the issue. The customer is on the Premium Plan (P1002) which has a 15GB monthly data limit, but they've used 15.1GB - exceeding their plan limit. Additionally, roaming is not enabled on line L1002, which is required since they're traveling in France.
+
+Let me first enable roaming on the line (at no cost as per policy for users traveling outside their home network):
+
+
+[020] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[021] TOOL->AGENT: Roaming enabled successfully
+[022] AGENT: 
+
+Now I need to address the data limit issue. The customer has exceeded their 15GB plan limit (they've used 15.1GB). According to policy, when data usage exceeds the plan's data limit, data connectivity will be lost. The customer has two options:
+1. Add more data by "refueling" (max 2GB allowed)
+2. Change to a plan with more data
+
+The Premium Plan (P1002) has a data refueling price of $2.0 per GB, and the maximum refuel amount is 2GB.
+
+Let me inform the customer about the situation and ask how much data they want to refuel:
+
+I've enabled roaming on your line. However, I see that you've exceeded your monthly data limit. Your Premium Plan includes 15GB of data per month, and you've used 15.1GB. When you exceed your data limit, data connectivity is lost.
+
+To restore data connectivity, you can add more data through "refueling". The cost is $2.0 per GB, and you can add up to 2GB maximum.
+
+How much data would you like to refuel (up to 2GB)?
+[023] USER: I’ll add the full 2 GB. Please go ahead and refuel that amount.
+[024] AGENT: 
+
+Just to confirm, adding 2GB of data will cost $4.00 ($2.00 per GB). This will be added to your current bill. Would you like me to proceed with refueling 2GB on line L1002?
+[025] USER: ###STOP###
+[026] AGENT CALLS refuel_data({"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2})
+[027] TOOL->AGENT: {"message": "Successfully added 2 GB of data for line L1002 for $4.00", "new_data_refueling_gb": "2.0", "charge": "4.0"}
+[028] AGENT: 
+
+I've successfully added 2GB of data to your line L1002 for $4.00. Your roaming is now enabled, and you have additional data available.
+
+Now, please test if MMS is working. If it still fails, we'll need to reset your APN settings and reboot your device to ensure the changes take effect.
+
+Can you try sending an MMS message now and let me know if it works?
+[029] USER CALLS can_send_mms({})
+[030] TOOL->USER: Your messaging app cannot send MMS messages.
+[031] USER: Okay, let’s try resetting the APN settings to default and then rebooting the phone. Please reset the APN first, and after that I’ll reboot the device. Let me know when the APN reset is done.
+[032] AGENT: 
+
+I don't have the ability to reset APN settings directly on your device. You'll need to perform this action on your phone.
+
+Please use the **reset_apn_settings** action on your device to reset the APN settings to default. Once you've done that, let me know and I'll guide you through the next step.
+[033] USER CALLS reset_apn_settings({})
+[034] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[035] USER: The APN settings have been reset. Let me know what you’d like me to do next.
+[035] USER CALLS reboot_device({})
+[036] TOOL->USER: Resetting APN settings...
+Restarting network services...
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[037] USER CALLS can_send_mms({})
+[038] TOOL->USER: Your messaging app cannot send MMS messages.
+[039] USER: Can you check whether mobile data is currently enabled on the device? If it’s off, please turn it back on and then try sending an MMS again. Let me know the data status after you toggle it.
+[040] AGENT: 
+
+I don't have direct access to check your device's mobile data status. You'll need to check this on your phone.
+
+Please use the **check_network_status** action on your device to see if mobile data is enabled. This will show you your current network connection status, including whether mobile data is on or off.
+
+Once you've checked this, let me know what it shows, and I'll guide you through the next steps.
+[041] USER CALLS check_network_status({})
+[042] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: missing
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[043] USER: It looks like the SIM card is missing, which is why I’m not getting any cellular service. Please reseat the SIM card on the phone so it can be recognized again. Let me know once that’s done.
+[044] AGENT: 
+
+I understand the SIM card is showing as missing. You'll need to reseat the SIM card on your device to resolve this issue.
+
+Please use the **reseat_sim_card** action on your device to remove and reinsert the SIM card. This should help ensure the SIM card is correctly recognized by your phone.
+
+Once you've completed the SIM card reseating, let me know and we can proceed with checking the network status again.
+[045] USER CALLS reseat_sim_card({})
+[046] TOOL->USER: SIM card re-seated successfully.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[047] USER CALLS check_network_status({})
+[048] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[049] USER: I’ve got the signal back now. I’ll try sending an MMS again… it still won’t go through.
+[050] AGENT: 
+
+I understand MMS is still not working. Let's continue with the troubleshooting steps.
+
+First, please check your network status to ensure mobile data is enabled. Use the **check_network_status** action on your device and let me know what it shows for mobile data status.
+
+Once we confirm mobile data is on, we'll proceed with resetting the APN settings and rebooting your device.
+[051] USER CALLS check_network_status({})
+[052] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: No
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[053] USER: I can’t do both steps at once. Please tell me to reset the APN settings first, and after that I’ll reboot the phone. Let me know which one you’d like me to do next.
+[054] AGENT: 
+
+Please use the **reset_apn_settings** action on your device to reset the APN settings to default. This will restore the correct APN configuration including the MMSC URL needed for MMS.
+
+Once you've completed the APN reset, let me know and I'll guide you through the next step (rebooting the device).
+[055] USER CALLS reset_apn_settings({})
+[056] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[057] USER: Great, the APN reset is done. Please go ahead and reboot the device now, then let me know the network status after it restarts.
+[058] AGENT: 
+
+Please use the **reboot_device** action on your device to restart your phone completely. This will apply the APN settings changes and refresh all network connections.
+
+Once your phone has restarted, let me know and we can check the network status to ensure everything is working properly.
+[059] USER CALLS reboot_device({})
+[060] TOOL->USER: Resetting APN settings...
+Restarting network services...
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[061] USER CALLS can_send_mms({})
+[062] TOOL->USER: Your messaging app cannot send MMS messages.
+[063] USER: ###STOP###

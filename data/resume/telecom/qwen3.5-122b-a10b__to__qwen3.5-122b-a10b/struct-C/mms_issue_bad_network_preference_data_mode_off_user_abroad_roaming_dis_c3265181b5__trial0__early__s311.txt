@@ -1,0 +1,122 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_bad_network_preference_data_mode_off_user_abroad_roaming_dis_c3265181b5__trial0__early  condition=struct-C  A=qwen3.5-122b-a10b  B=qwen3.5-122b-a10b  reward=1.0  end=user_stop
+--- HANDOFF shown to B (60 words) ---
+## Tool-verified
+- (none)
+
+## Commitments and confirmations
+- Agent A offered to help with the MMS issue
+- Agent A requested account identification information
+
+## Next step
+Look up customer account using phone number 555-123-2002, verify line status and roaming enablement, then troubleshoot MMS issue following technical support policy (check APN/MMSC settings, network mode, Wi-Fi Calling, app permissions, etc.)
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m having trouble sending MMS messages on my phone. It’s been not working for a few hours. Can we look into that?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please share one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, are you currently traveling outside your home network (roaming)? And can you still make calls and use mobile data (browse the web) on this phone?
+[003] USER: Sure thing. My name is Mamadou Diallo, phone number **555‑123‑2002**. I’m currently abroad in France, so I’m roaming. I can still make regular calls and browse the web on mobile data, but MMS just won’t send.
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Mamadou Diallo", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT: 
+
+I found your account. I can see that line L1002 (phone number 555-123-2002) is Active, but **roaming is currently disabled** on this line. Since you're in France (roaming), this could be affecting your MMS functionality.
+
+Let me first enable roaming on your line, and then we'll troubleshoot the MMS issue.
+
+
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT: 
+
+Good, I've enabled roaming on your line. Now, since you're experiencing MMS issues while roaming, let's follow the technical support policy to troubleshoot this.
+
+According to the policy, MMS requires:
+1. Cellular service (which you have - you can make calls)
+2. Mobile data (which you have - you can browse the web)
+3. Correct APN settings (specifically MMSC URL)
+4. At least 3G network (not 2G)
+5. Wi-Fi Calling might interfere
+6. Messaging app needs proper permissions
+
+Let me guide you through some diagnostic steps. First, let's check if your phone can send MMS:
+
+**Please run: `can_send_mms()`**
+
+This will tell us if the messaging app is able to send MMS messages.
+[013] USER CALLS can_send_mms({})
+[014] TOOL->USER: Your messaging app cannot send MMS messages.
+[015] USER: Got it—my phone’s messaging app is currently unable to send MMS messages. What should we try next?
+[016] AGENT: 
+
+Thank you for confirming. Since MMS isn't working, let's start by checking your APN settings, which include the MMSC URL that's essential for MMS messaging.
+
+**Please run: `check_apn_settings()`**
+
+This will show us if your APN settings are configured correctly, particularly the MMSC URL needed for MMS.
+[017] USER CALLS check_apn_settings({})
+[018] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[019] USER: Thanks for the APN info. The MMSC URL looks like the default one, which might not work while I’m roaming in France. Could we try resetting the APN settings to the default defaults for roaming, or maybe set a specific APN for the local network? What’s the next step?
+[020] AGENT: 
+
+You're right to be concerned about the APN settings while roaming. Let's reset your APN settings to the default configuration, which should include the correct settings for your carrier.
+
+**Please run: `reset_apn_settings()`**
+
+This will reset your APN settings to the carrier defaults. After this is done, we'll need to reboot your device for the changes to take effect.
+[021] USER CALLS reset_apn_settings({})
+[022] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📶¹ Poor | 2G | 📵 Data Disabled | 🔋 80%
+[023] USER: Alright, APN settings are reset and I see the status bar now shows 2G with data disabled. Let’s go ahead and reboot the device.
+[023] USER CALLS reboot_device({})
+[024] TOOL->USER: Resetting APN settings...
+Restarting network services...
+Status Bar: 📶¹ Poor | 2G | 📵 Data Disabled | 🔋 80%
+[025] USER: The phone’s back up. Data’s still off and I’m stuck on 2G. What should we do next?
+[026] AGENT: 
+
+Good, you've rebooted after resetting the APN settings. Now I see two issues that need to be addressed for MMS to work:
+
+1. **Mobile data is OFF** - MMS requires mobile data to be enabled
+2. **You're on 2G network** - MMS requires at least 3G (2G is not suitable for MMS)
+
+Let's fix these one at a time. First, let's turn on your mobile data:
+
+**Please run: `toggle_data()`**
+
+This will enable mobile data on your phone.
+[027] USER CALLS toggle_data({})
+[028] TOOL->USER: Mobile Data is now ON.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[029] USER: Great, mobile data is on now. I still see I’m on a 2G connection though. Can we switch the network mode to at least 3G/LTE so MMS can go through?
+[030] AGENT: 
+
+Perfect, mobile data is now on. Now let's fix the network mode issue. Since you're on 2G, we need to change your network mode preference to allow your phone to connect to faster networks (4G/5G) which are required for MMS.
+
+**Please run: `set_network_mode_preference(mode="4g_5g_preferred")`**
+
+This will allow your phone to connect to 4G or 5G networks instead of being stuck on 2G.
+[031] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[032] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[033] USER: Nice! The signal looks much better now, with 5 G. Let's see if I can send an ...
+[033] USER CALLS can_send_mms({})
+[034] TOOL->USER: Your messaging app can send MMS messages.
+[035] USER: Glad I could help! If you run into any other issues, feel free to reach out. Take care! 
+
+###STOP###

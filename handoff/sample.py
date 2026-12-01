@@ -14,6 +14,8 @@ arerun        The same conversations' tasks, for re-running Agent A from scratch
 exp2          Cross-model study: per writer (= Agent A) model, up to 100 main-set cuts stratified by domain x cut
               position. gpt-oss-20b has only 18 main-set cuts: all 18 are taken and the rest is filled from its
               write-set cuts (`selected_by` says which), so its cell is selected differently and is reported apart.
+cross         Cross-model table (writer x receiver), SUCCESS-ONLY (user decision 2026-11-24): the `main` rows of exp2,
+              i.e. up to 100 main-set cuts per writer stratified by domain x cut position; gpt-oss-20b has only 18.
 crosswrite    A writer-only design that removes the task-mix confound: 100 main-set cuts from ONE source model
               (qwen3.6-27b, the largest main set) for which every model writes its own note/struct
               (write_handoffs --crosswrite). Writer quality is then compared on identical prefixes.
@@ -122,7 +124,9 @@ def build(seed: int = 0, conv_per_cell: int = 8, exp2_n: int = 100, crosswrite_n
             extra = [r for r in write if _model(r) == m and r["primary"] != "True"]
             ex += [enrich(r, "write_topup") for r in _stratified(extra, exp2_n - len(pick),
                                                                  lambda r: (r["domain"], r["policy"]), rng)]
-    _write("exp2", ex, cols, __doc__.split("exp2")[1].split("crosswrite")[0].strip())
+    _write("exp2", ex, cols, __doc__.split("exp2")[1].split("cross ")[0].strip())
+    _write("cross", [r for r in ex if r["selected_by"] == "main"], cols,
+           __doc__.split("cross         ")[1].split("crosswrite")[0].strip())
 
     # ---- crosswrite
     rng = random.Random(seed + 2)

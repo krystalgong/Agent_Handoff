@@ -1,0 +1,91 @@
+cut telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_bad_network_preference_bad_wifi_calling_break_app_both_permi_29636e3f6b__trial0__pre_commit  condition=struct  A=qwen3.6-27b  B=gpt-oss-20b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (134 words) ---
+## Customer-stated
+- MMS messages failing for a few hours
+- Currently traveling in France
+- Phone number: 555-123-2002
+- Mobile data, SMS, and calls work when Wi-Fi is off
+- Device APN shows Name: internet, MMSC URL: http://mms.carrier.com/mms/wapenc
+
+## Tool-verified
+- Customer identified as John Smith (C1001)
+- Line L1002 (555-123-2002) is Active on plan P1002
+- Line L1002 roaming_enabled is false
+- Data used: 15.1 GB
+- Contract end date: 2026-12-31
+
+## Commitments and confirmations
+- (none)
+
+## Next step
+Enable roaming on line L1002 at no cost since the customer is abroad. Then continue MMS troubleshooting: check Wi-Fi Calling status and disable if on, verify the messaging app has 'storage' and 'sms' permissions, and grant if missing. If MMS still fails, reset APN settings and instruct a device reboot. Confirm resolution.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Yeah, hi. I’ve been trying to send MMS messages for a few hours and nothing goes through. I’m abroad in France and need to get it working so I can actually send a picture. Can you help?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, can you confirm: when you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data? And do regular texts (SMS) and calls work?
+[003] USER: My number is 555‑123‑2002.  
+
+When I turn off Wi‑Fi, I can browse the web and use apps over mobile data just fine. SMS texts and calls work without any problem.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT: 
+
+Thanks, John. Since your mobile data and calls are working while abroad, let's focus on the MMS configuration. MMS relies heavily on correct APN settings (specifically the MMSC URL).
+
+Please run `check_apn_settings()` on your phone and let me know exactly what it shows for the APN name and MMSC URL.
+[007] USER CALLS check_apn_settings({})
+[008] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[009] USER: The APN name is **internet** and the MMSC URL is **http://mms.carrier.com/mms/wapenc**.
+[010] AGENT CALLS get_details_by_id({"id": "L1001"})
+[011] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[012] AGENT CALLS get_details_by_id({"id": "L1002"})
+[013] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[014] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[015] TOOL->AGENT: Roaming enabled successfully
+[016] AGENT: I’ve enabled roaming on your line (555‑123‑2002) at no cost.  
+Next, let’s check a few settings on your phone to make sure MMS can work while you’re in France.
+
+1. **Wi‑Fi Calling** – If it’s on, it can interfere with MMS.  
+2. **Messaging app permissions** – We need “storage” and “sms” permissions for MMS to send/receive media.
+
+Could you please let me know:
+- Whether Wi‑Fi Calling is currently enabled on your device?  
+- If you can see the permissions for your messaging app (you can usually find this in Settings → Apps → Messaging → Permissions).  
+
+Once I have that info, I’ll guide you through disabling Wi‑Fi Calling if needed and granting the missing permissions. If MMS still doesn’t work after that, we’ll reset the APN settings and reboot your device.
+[017] USER CALLS check_wifi_calling_status({})
+[018] TOOL->USER: Wi-Fi Calling is currently turned ON.
+[019] USER CALLS check_app_permissions({"app_name": "Messaging"})
+[020] TOOL->USER: App 'Messaging' not found on this phone.
+[021] USER CALLS check_app_permissions({"app_name": "Messages"})
+[022] TOOL->USER: App 'Messages' not found on this phone.
+[023] USER CALLS check_installed_apps({})
+[024] TOOL->USER: The following apps are installed on the phone: messaging, browser
+[025] USER CALLS check_app_status({"app_name": "messaging"})
+[026] TOOL->USER: Status for App: messaging
+ - Permissions Granted:
+   - phone
+[027] USER: Wi‑Fi Calling is **ON**.
+
+For the messaging app (it’s listed as **messaging**), the only permission it currently has is **phone**. It doesn’t have the **storage** or **sms** permissions that are required for sending MMS.
+[028] AGENT CALLS toggle_wifi_calling({"customer_id": "C1001", "line_id": "L1002"})
+[029] TOOL->AGENT: Error: Tool 'toggle_wifi_calling' not found.
+[030] AGENT CALLS grant_app_permission({"customer_id": "C1001", "line_id": "L1002", "app_name": "messaging", "permission": "storage"})
+[031] TOOL->AGENT: Error: Tool 'grant_app_permission' not found.
+[032] AGENT CALLS transfer_to_human_agents({"summary": "Customer needs Wi\u2011Fi Calling disabled and messaging app permissions granted, but no tool available to perform these actions. Escalate to human agent."})
+[033] TOOL->AGENT: Transfer successful
+[034] AGENT: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[035] USER: ###TRANSFER###

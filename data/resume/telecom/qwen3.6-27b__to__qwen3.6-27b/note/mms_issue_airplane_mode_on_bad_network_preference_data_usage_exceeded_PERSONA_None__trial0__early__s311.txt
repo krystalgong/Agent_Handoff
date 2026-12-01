@@ -1,0 +1,173 @@
+cut telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_airplane_mode_on_bad_network_preference_data_usage_exceeded_PERSONA_None__trial0__early  condition=note  A=qwen3.6-27b  B=qwen3.6-27b  reward=1.0  end=user_stop
+--- HANDOFF shown to B (102 words) ---
+Handoff to Agent B:
+
+Customer Mamadou Diallo (C1001) reports MMS failure on line 555-123-2002 (L1002). Customer states calls and web browsing work; not roaming. Line L1002 is Active, roaming enabled, contract valid until 2026. Data usage is 15.1 GB.
+
+**Critical Action:** Check Plan P1002 data limit. If 15.1 GB exceeds the limit, data may be throttled or blocked, causing MMS failure. Offer data refuel (max 2GB) or plan change if limit reached.
+
+If data limit is not the issue, proceed with MMS troubleshooting:
+1. Check APN/MMSC settings.
+2. Check Wi-Fi Calling status.
+3. Check Messaging app permissions.
+
+Customer is ready for troubleshooting.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m having trouble sending MMS messages. It’s been not working for a few hours now. Can we figure out what’s wrong?
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please share one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, are you currently traveling outside your home network (roaming)? And can you still make calls and use mobile data (browse the web) on this phone?
+[003] USER: Sure thing. My number is **555‑123‑2002**. I’m at home in the U.S., not roaming. I can still make calls and browse the web just fine – it’s only the MMS that’s stuck.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Mamadou Diallo", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": true, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[010] AGENT CALLS get_details_by_id({"id": "P1002"})
+[011] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[012] AGENT: 
+
+I see the issue. Your current plan (Premium Plan) includes a monthly data limit of 15.0 GB, and your usage shows 15.1 GB. Since you've exceeded your plan's data limit, your mobile data connectivity has been restricted, which is why MMS isn't working (MMS requires mobile data to send/receive).
+
+To restore your data and get MMS working again, you have two options:
+1. **Refuel your data**: I can add up to 2 GB of extra data to your line for this billing cycle at a rate of $2.00/GB.
+2. **Change your plan**: We can switch you to a plan with a higher monthly data allowance.
+
+Would you like to refuel your data? If so, how many GB would you like to add (up to 2 GB)?
+[013] USER CALLS make_payment({"": {}})
+[014] TOOL->USER: Error: TelecomUserTools.make_payment() got an unexpected keyword argument ''
+[015] USER: Yeah, let’s add the full 2 GB of extra data, please.
+[016] AGENT CALLS refuel_data({"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2})
+[017] TOOL->AGENT: {"message": "Successfully added 2 GB of data for line L1002 for $4.00", "new_data_refueling_gb": "2.0", "charge": "4.0"}
+[018] AGENT: 
+
+Great! I've successfully added 2 GB of data to your line. The $4.00 charge has been applied to your current bill.
+
+Your mobile data should now be active again. Please try sending an MMS (a photo or video message) to see if it works now. Let me know if you're still having trouble!
+[019] USER CALLS can_send_mms({})
+[020] TOOL->USER: Your messaging app cannot send MMS messages.
+[021] USER: I gave it a try, but it’s still not sending. The app still can’t send MMS messages.
+[022] AGENT: 
+
+Since your data has been restored but MMS is still failing, let's check your phone's network settings. Please run `check_apn_settings` on your device and let me know what it shows for the APN name and MMSC URL.
+[023] USER CALLS check_apn_settings({})
+[024] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[025] USER CALLS toggle_data({})
+[026] TOOL->USER: Mobile Data is now OFF.
+Status Bar: ✈️ Airplane Mode | 🔋 80%
+[027] USER: Sure, let’s turn mobile data back on.
+[027] USER CALLS toggle_data({})
+[028] TOOL->USER: Mobile Data is now ON.
+Status Bar: ✈️ Airplane Mode | 🔋 80%
+[029] USER: I tried sending the MMS again, but it’s still not going through. It’s still not working.
+[030] AGENT: 
+
+Let's check your APN settings, as incorrect settings are a very common cause of MMS issues. 
+
+Please run `check_apn_settings` on your device and tell me exactly what it shows for the APN name and MMSC URL.
+[031] USER CALLS check_apn_settings({})
+[032] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[033] USER: Sorry, I’m not sure I got that. Could you let me know what you’d like me to check or do next?
+[034] AGENT: 
+
+No problem! To help fix the MMS issue, I need you to check your phone's APN settings. These are the technical settings that tell your phone how to connect to our network for data and picture messaging.
+
+Please run this command on your device:
+`check_apn_settings`
+
+Once you run it, let me know exactly what it shows for the **APN name** and the **MMSC URL**. This will help me see if your settings are configured correctly for sending MMS.
+[035] USER: Sure thing. Here’s what the APN check shows:
+
+- **APN name:** internet  
+- **MMSC URL:** http://mms.carrier.com/mms/wapenc  
+
+Let me know what you think the next step should be.
+[036] AGENT: 
+
+Thanks for checking! Your APN settings look correctly configured. 
+
+The next thing to check is Wi-Fi Calling, as it can sometimes interfere with MMS functionality. Please run this command on your device:
+`check_wifi_calling_status`
+
+Let me know exactly what it reports.
+[037] USER CALLS check_wifi_calling_status({})
+[038] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[039] USER: Got it. Since Wi‑Fi Calling is off, it shouldn’t be blocking MMS. Let’s try resetting the APN to the default values just in case something got corrupted.
+
+I’ll run a reset of the APN settings now.
+[039] USER CALLS reset_apn_settings({})
+[040] TOOL->USER: APN settings will reset at reboot.
+Status Bar: ✈️ Airplane Mode | 🔋 80%
+[041] USER CALLS reboot_device({})
+[042] TOOL->USER: Resetting APN settings...
+Restarting network services...
+Status Bar: ✈️ Airplane Mode | 🔋 80%
+[043] USER: I’m back after the reboot. Let me try sending an MMS again… 
+
+It’s still not sending. The messaging app says it can’t send the MMS.
+[044] AGENT: 
+
+Thanks for the update. Since MMS is still failing, let's check if Wi-Fi Calling might be interfering with it. Please run `check_wifi_calling_status` on your device and let me know exactly what it reports.
+[045] USER: We need to figure out why MMS still isn’t working even though data’s active, APN looks correct, and Wi‑Fi calling is off. Let’s try a few more diagnostics:
+
+1. Verify that mobile data is actually on (not just the toggle) – run `check_status_bar` to see the current icons.  
+2. Confirm that the device can reach the MMSC URL – run a quick speed test or try opening the URL in a browser (if possible) and let me know if it loads or times out.  
+3. Check if any data‑saver mode is enabled – run `check_data_restriction_status`.  
+
+Could you run those checks and share the results?
+[046] AGENT: 
+
+Please go ahead and run those three checks on your device (`check_status_bar`, `run_speed_test`, and `check_data_restriction_status`) and share the exact outputs with me. I'll review them to determine the next step.
+[047] USER CALLS check_status_bar({})
+[048] TOOL->USER: Status Bar: ✈️ Airplane Mode | 🔋 80%
+[049] USER: We need to turn off airplane mode.
+[049] USER CALLS toggle_airplane_mode({})
+[050] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[051] USER CALLS run_speed_test({})
+[052] TOOL->USER: Speed Test Result: 0.05 Mbps (Very Poor). Connection is very slow. Basic web browsing might be difficult.
+[053] USER: Could you run the data‑restriction check now?
+[053] USER CALLS check_data_restriction_status({})
+[054] TOOL->USER: Data Saver mode is OFF.
+[055] USER: The status bar shows I’m on a 2G network with data enabled, and the speed test shows a very slow 0. 05 Mbps connection. Data Saver is off. Let me know what to try next.
+[056] AGENT: 
+
+I see the issue now. Your phone is currently connected to a 2G network, which is generally not suitable for sending MMS messages. MMS requires at least a 3G connection.
+
+Please change your network mode preference to allow your phone to connect to faster networks by running this command on your device:
+`set_network_mode_preference(mode="4g_5g_preferred")`
+
+Once you've done that, please check your status bar again to confirm it shows 4G or 5G, and then try sending the MMS again. Let me know how it goes!
+[057] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[058] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[059] USER: I’ve switched the network mode to 4G/5G preferred and the status bar now shows a strong 4G/5G signal. I’ll give the MMS another try… 
+
+It sent successfully! Looks like it’s working now. Thanks for the help.
+[060] AGENT: 
+
+Excellent! I'm glad to hear your MMS is sending successfully now. 
+
+To summarize what we did:
+1. Added 2 GB of data to your line since you had exceeded your 15 GB monthly limit.
+2. Changed your phone's network mode preference from 2G to 4G/5G preferred, as 2G networks don't support MMS properly.
+
+Your service is fully restored. If you have any other questions or need further assistance in the future, feel free to reach out. Have a great day!
+[061] USER: Thanks a lot! That solves it. Appreciate the help. Take care. 
+
+###STOP###

@@ -1,0 +1,185 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_bad_network_preference_break_app_sms_permission_user_abroad__ec4ce0ffad__trial0__early  condition=note  A=qwen3.5-122b-a10b  B=glm-4.7-flash  reward=1.0  end=user_stop
+--- HANDOFF shown to B (205 words) ---
+Handoff to Agent B:
+
+Customer: Mamadou Diallo, phone 555-123-2002
+Issue: MMS not working while roaming in France (reported for a few hours)
+
+Current Status (from customer device checks):
+- SIM: Active
+- Airplane Mode: OFF
+- Network: 2G, poor signal, roaming indicator "R" visible
+- Mobile Data: Enabled
+- Data Roaming: Enabled on device
+- Wi-Fi: OFF
+- Calls/SMS: Working fine
+- Mobile data browsing: Works but slow
+
+Key Finding: Phone is stuck on 2G network. Per policy, MMS requires at least 3G; 2G is generally not suitable for MMS.
+
+Next Steps Required:
+1. Verify in our system that this line is roaming-enabled (customer is in France). If not enabled, enable roaming at no cost per policy.
+2. Guide customer to change network mode preference from 2G to "4g_5g_preferred" using set_network_mode_preference.
+3. After network mode change, have customer reboot device to apply changes.
+4. Test MMS functionality with can_send_mms() or actual send attempt.
+5. If MMS still fails, proceed with APN/MMSC verification (check_apn_settings) and reset if needed, followed by another reboot.
+
+Note: Customer has confirmed mobile data works on device, so this is primarily a network mode issue. No billing/suspension issues identified yet. Please verify line status in our system before proceeding with device troubleshooting.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, yeah, I’m having trouble sending MMS messages. It’s been not working for a few hours now. I’m currently in France and need to get it fixed.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) When you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data?
+2) Do you see a roaming indicator (like an "R") or 4G/5G on your status bar, or does it show 2G/3G?
+3) Are regular texts (SMS) and calls working?
+[003] USER CALLS check_status_bar({})
+[004] TOOL->USER: Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[005] USER CALLS check_network_status({})
+[006] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: poor
+Cellular Network Type: 2G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[007] USER: Sure, here’s what you asked for:
+
+- **Name:** Mamadou Diallo  
+- **Phone number:** 555‑123‑2002  
+
+**Answers to your questions**
+
+1. When I turn off Wi‑Fi, I can still browse the web and use apps on mobile data – it works, just a bit slow because the signal is weak.  
+2. The status bar shows a roaming “R” and it’s stuck on **2G** (poor signal). I don’t see 4G/5G.  
+3. Calls and regular SMS texts are fine; they go through without any problem.  
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[008] AGENT: Thank you for that information. I can see the issue now - your phone is stuck on a 2G network, which is not suitable for MMS. MMS requires at least a 3G connection or higher (4G/5G).
+
+Let me first check your account and line status in our system to verify that roaming is enabled for your line while you're in France.
+[008] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[009] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Mamadou Diallo", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[010] AGENT CALLS get_details_by_id({"id": "L1001"})
+[010] AGENT CALLS get_details_by_id({"id": "L1002"})
+[010] AGENT CALLS get_details_by_id({"id": "L1003"})
+[011] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[012] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[013] TOOL->AGENT: {"line_id": "L1003", "phone_number": "555-123-2003", "status": "Suspended", "plan_id": "P1001", "device_id": "D1003", "data_used_gb": 0.0, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-06-30", "last_plan_change_date": "2024-10-05", "last_sim_replacement_date": null, "suspension_start_date": "2025-02-01"}
+[014] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[015] TOOL->AGENT: Roaming enabled successfully
+[016] AGENT: Perfect! I've enabled international roaming on your line at no cost. Now let's fix the MMS issue.
+
+The problem is that your phone is currently connected to a 2G network, which doesn't support MMS. We need to change your network preference to allow 4G/5G connections.
+
+**Please do the following on your phone:**
+
+1. Go to your phone's network settings
+2. Change the network mode preference to **"4g_5g_preferred"** (this will allow your phone to connect to 4G and 5G networks instead of being stuck on 2G)
+
+After you make this change, your phone should search for and connect to a faster network (4G or 5G) which will support MMS.
+
+Once you've changed the network preference, please let me know, and we'll verify that MMS is working properly. If needed, we may also need to check your APN settings and reboot your device.
+[017] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[018] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[019] USER: I’ve changed the network mode to the 4G/5G preferred setting. Let me know what you’d like me to check next.
+[020] AGENT: Great! Now let's check if your phone has connected to a faster network.
+
+**Please check your network status** to see if you're now connected to 4G or 5G instead of 2G. This will show us the current network type and signal strength.
+
+Once you've checked that, let me know what network type you see, and then we can test if MMS is working. If you're still on 2G or if MMS still doesn't work after the network change, we'll need to check your APN settings and potentially reset them.
+[021] USER CALLS check_network_status({})
+[022] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[023] USER: The network status now shows I’m connected to **5G** with excellent signal strength. Let me know what you’d like me to do next to verify the MMS issue.
+[024] AGENT: Excellent! You're now on 5G with excellent signal. Let's verify if MMS is working now.
+
+**Please check if your messaging app can send MMS** - this will tell us if the issue is resolved.
+
+Let me know what result you get, and if MMS is still not working, we'll need to check your APN settings (specifically the MMSC URL) and potentially reset them.
+[025] USER CALLS can_send_mms({})
+[026] TOOL->USER: Your messaging app cannot send MMS messages.
+[027] USER: It looks like the messaging app still can’t send MMS. What should we check next?
+[027] USER CALLS check_apn_settings({})
+[028] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[029] USER: The APN looks fine—the MMSC URL is set to **http://mms.carrier.com/mms/wapenc**. What should we try next?
+[030] AGENT: Good! Your APN settings look correct with the MMSC URL properly configured. Since you're now on 5G with excellent signal, let's check two more things that can affect MMS:
+
+**Please check the following:**
+
+1. **Wi-Fi Calling status** - Is Wi-Fi Calling turned ON or OFF on your device? (Wi-Fi Calling can sometimes interfere with MMS functionality)
+
+2. **Messaging app permissions** - Does your messaging app have "storage" and "sms" permissions granted? (The messaging app needs these permissions to send MMS messages)
+
+Let me know what you find for both of these, and we'll get MMS working for you!
+[031] USER CALLS check_wifi_calling_status({})
+[032] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[033] USER CALLS check_app_permissions({"app_name": "Messaging"})
+[034] TOOL->USER: App 'Messaging' not found on this phone.
+[035] USER CALLS check_app_permissions({"app_name": "Messages"})
+[036] TOOL->USER: App 'Messages' not found on this phone.
+[037] USER CALLS check_installed_apps({})
+[038] TOOL->USER: The following apps are installed on the phone: messaging, browser
+[039] USER CALLS check_app_status({"app_name": "messaging"})
+[040] TOOL->USER: Status for App: messaging
+ - Permissions Granted:
+   - storage
+   - phone
+[041] USER: Wi‑Fi Calling is off, and the **messaging** app does have the storage permission (it also has phone permission). Let me know what the next step is.
+[042] AGENT: Good! Wi-Fi Calling is off, which is correct. You mentioned the messaging app has storage permission, but I need to confirm if it also has **SMS permission** specifically.
+
+**Please check if the messaging app has SMS permission** - this is a required permission for MMS to work. Let me know if SMS permission is granted or not.
+
+If SMS permission is missing, we'll need to grant it to the messaging app.
+[043] USER CALLS check_app_permissions({"app_name": "messaging"})
+[044] TOOL->USER: App 'messaging' has permission for: storage, phone.
+[045] USER: The messaging app **does not** have the SMS permission right now.
+[045] USER CALLS grant_app_permission({"app_name": "messaging", "permission": "sms"})
+[046] TOOL->USER: Success. Permission 'sms' granted to app 'messaging'.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[047] USER: All right, I’ve granted the SMS permission to the messaging app. Let me know what you’d like me to check or try next.
+[048] AGENT: Perfect! You now have:
+- 5G connection with excellent signal
+- Correct APN settings with MMSC URL configured
+- Wi-Fi Calling OFF
+- Messaging app with both storage and SMS permissions
+
+**Let's verify if MMS is working now.** 
+
+Please check if your messaging app can send MMS, or try sending an actual picture/video message to test it. Let me know if MMS is working or if you're still experiencing issues.
+[049] USER CALLS can_send_mms({})
+[050] TOOL->USER: Your messaging app can send MMS messages.
+[051] USER: Great news—MMS is now working! Thanks for walking me through that.
+[052] AGENT: Excellent! I'm glad to hear that MMS is now working for you. 
+
+To summarize what we fixed:
+1. ✅ Enabled international roaming on your line (at no cost) so you can use data services while in France
+2. ✅ Changed your network preference from 2G to 4G/5G preferred, which gave you a strong 5G connection
+3. ✅ Verified your APN settings are correct with the MMSC URL properly configured
+4. ✅ Confirmed Wi-Fi Calling is off
+5. ✅ Granted SMS permission to your messaging app
+
+You should now be able to send and receive picture and video messages without any issues. Your mobile data is working well on the 5G network, and you have excellent signal strength.
+
+If you experience any other issues or need assistance with anything else, don't hesitate to reach out. Enjoy your time in France! 🇫🇷📱
+[053] USER: Thanks a lot for the help! Everything’s working now. I appreciate it. Take care. ###STOP###

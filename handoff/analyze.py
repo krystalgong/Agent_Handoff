@@ -189,6 +189,48 @@ def process_section(rows: list[dict], conds: list[str]) -> list[str]:
     return L + [""]
 
 
+def cost_section(rows: list[dict], conds: list[str], ref: str = "full") -> list[str]:
+    """Time and tokens per run. B tokens = what Agent B's LLM read (prompt, re-sent every turn, so it includes the
+    policy, the handoff and the growing conversation) and wrote (completion), summed over B's calls. Wall time is
+    noisier than tokens (32 runs share the GPU servers), so paired token differences are the main cost measure."""
+    import statistics as st
+
+    def num(r, k):
+        v = f(r.get(k))
+        return v if v is not None else 0.0
+
+    L = ["## 5c. Cost: time and tokens per run (Agent B only)", "",
+         "Medians per run; `Δ vs full` = mean paired difference on the same cut (95% CI clustered by task).", "",
+         "| condition | runs | handoff words | B prompt tok | B completion tok | B total tok | Δ total tok vs full |"
+         " wall s | Δ wall s vs full | B turns | tool calls | tokens per success |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for c in conds:
+        R = [r for r in rows if r["condition"] == c]
+        if not R:
+            continue
+        for r in R:
+            r["b_total_tokens"] = num(r, "b_prompt_tokens") + num(r, "b_completion_tokens")
+            r["b_tool_calls_all"] = num(r, "b_reads") + num(r, "b_writes")
+        med = lambda k: st.median(num(r, k) for r in R)  # noqa: E731
+        succ = sum(b(r["reward"]) or 0 for r in R)
+        tps = sum(r["b_total_tokens"] for r in R) / succ if succ else float("nan")
+        def dcol(metric):
+            if c == ref:
+                return "-"
+            for r in rows:
+                r.setdefault("b_total_tokens", num(r, "b_prompt_tokens") + num(r, "b_completion_tokens"))
+            d = paired(rows, c, ref, metric)
+            if not d:
+                return "-"
+            m, lo, hi = boot_ci(d)
+            return f"{m:+,.0f} [{lo:+,.0f}, {hi:+,.0f}]"
+        L.append(f"| {c} | {len(R)} | {med('handoff_words'):,.0f} | {med('b_prompt_tokens'):,.0f} | "
+                 f"{med('b_completion_tokens'):,.0f} | {med('b_total_tokens'):,.0f} | {dcol('b_total_tokens')} | "
+                 f"{med('wall_s'):,.0f} | {dcol('wall_s')} | {med('b_agent_turns'):.0f} | {med('b_tool_calls_all'):.0f} | "
+                 f"{tps:,.0f} |")
+    return L + [""]
+
+
 def cause_section(rows: list[dict], conds: list[str]) -> list[str]:
     causes = ["pass", "sim_stopped_after_confirm", "B_transferred_to_human", "customer_asked_transfer",
               "right_action_wrong_details", "wrong_or_unrequested_write", "no_write_made", "missing_some_writes",
@@ -206,8 +248,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scored", default=str(DATA / "resume" / "scored.csv"))
     ap.add_argument("--margin", type=float, default=5.0, help="equivalence margin in percentage points")
+    ap.add_argument("--a-model", help="only runs whose Agent A was this model")
+    ap.add_argument("--b-model", help="only runs whose Agent B was this model")
+    ap.add_argument("--seed", help="only runs with this repeat seed (e.g. 311)")
     a = ap.parse_args()
     rows = load(Path(a.scored))
+    rows = [r for r in rows if (not a.a_model or r["agent_a"] == a.a_model) and (not a.b_model or r["agent_b"] == a.b_model)
+            and (not a.seed or str(r.get("repeat_seed") or r.get("seed")) == a.seed)]
     REPORT.mkdir(parents=True, exist_ok=True)
     base = ["none", "full", "transcript", "dialogue", "note", "note+tools", "struct", "struct+tools",
             "struct-C", "struct-T", "struct-P"]
@@ -226,6 +273,10 @@ def main():
                            "3. Section ablations vs `struct` (RQ1), validated cuts", only=on_val)
     L += hypotheses(rows)
     L += process_section(rows, present)
+    for r in rows:  # derived per-run totals used by the cost table and paired token contrasts
+        r["b_total_tokens"] = (f(r.get("b_prompt_tokens")) or 0) + (f(r.get("b_completion_tokens")) or 0)
+        r["b_tool_calls_all"] = (f(r.get("b_reads")) or 0) + (f(r.get("b_writes")) or 0)
+    L += cost_section(rows, present)
     L += cause_section(rows, present)
     L += breakdown(rows, present, "domain", "5b. Success by domain")
     L += breakdown(rows, present, "cut_policy", "6. Success by cut position (RQ3)")

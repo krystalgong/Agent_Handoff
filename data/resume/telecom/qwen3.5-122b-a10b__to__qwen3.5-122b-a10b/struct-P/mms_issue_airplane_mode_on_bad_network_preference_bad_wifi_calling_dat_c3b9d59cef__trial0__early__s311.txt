@@ -1,0 +1,145 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_airplane_mode_on_bad_network_preference_bad_wifi_calling_dat_c3b9d59cef__trial0__early  condition=struct-P  A=qwen3.5-122b-a10b  B=qwen3.5-122b-a10b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (175 words) ---
+## Customer-stated
+- Customer is having trouble sending MMS messages for a few hours
+- Customer is currently abroad in France
+- Customer cannot browse on mobile data when Wi-Fi is off
+- Customer's status bar showed only airplane-mode icon with no roaming symbol or carrier name
+- Customer requested airplane mode be turned off
+
+## Tool-verified
+- Initial status bar showed: Airplane Mode ON, 80% battery
+- Initial network status showed: Airplane Mode ON, SIM Card Status: missing, no_service, no signal, no network type
+- Mobile Data Enabled: Yes, Data Roaming Enabled: Yes on device
+- After toggle_airplane_mode: Airplane Mode OFF, Status Bar shows No Signal and Data Disabled
+
+## Next step
+Customer account has not been identified (no phone number, customer ID, or name+DOB provided). Agent B must first identify the customer before checking line roaming settings. After identification, check if SIM card is still showing as missing and guide customer to reseat_sim_card if needed. Then verify service restoration, check line roaming enablement status, and proceed with MMS troubleshooting (APN/MMSC, network mode, etc.)
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m having trouble sending MMS messages. It’s been not working for a few hours, and I need to get it fixed. I’m currently abroad in France.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) When you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data?
+2) Do you see a roaming indicator (like an "R" or your carrier name with a roaming symbol) on your phone's status bar?
+[003] USER CALLS check_status_bar({})
+[004] TOOL->USER: Status Bar: ✈️ Airplane Mode | 🔋 80%
+[005] USER CALLS check_network_status({})
+[006] TOOL->USER: Airplane Mode: ON
+SIM Card Status: missing
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[007] USER: 1) I can’t browse anything on mobile data – it just won’t connect.  
+2) The status bar only shows the airplane‑mode icon; there’s no roaming symbol or carrier name.
+[008] AGENT: 
+
+Thanks for the details. The airplane-mode icon in your status bar is the key issue here—airplane mode disables all wireless communications, including cellular service and mobile data, which MMS requires.
+
+Before I proceed, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Once I have that, I'll guide you through turning off airplane mode and then check your line's roaming settings for France.
+[009] USER: Okay, please turn off airplane mode on my phone.
+[009] USER CALLS toggle_airplane_mode({})
+[010] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[011] USER: Airplane mode is now off. Let me know what to check next.
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[012] AGENT: 
+
+Thank you for turning off airplane mode. Before I can continue troubleshooting your MMS and mobile data issues, I need to identify your account first.
+
+Could you please provide your phone number so I can look up your account?
+[013] USER: Sure, it’s 555-123-2002.
+[014] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[015] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[016] AGENT CALLS get_details_by_id({"id": "L1001"})
+[017] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[018] AGENT CALLS get_details_by_id({"id": "L1002"})
+[019] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[020] AGENT: 
+
+I found your account. Your phone number 555-123-2002 corresponds to line L1002. I can see that:
+- The line status is Active
+- Roaming is currently **disabled** on this line
+
+Since you're abroad in France, you need roaming enabled to use mobile data and send MMS messages. Let me enable roaming for your line first.
+
+
+[020] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[021] TOOL->AGENT: Roaming enabled successfully
+[022] AGENT: 
+
+Good, I've enabled roaming on your line. Now, let me check the current status of your SIM card and network connection. 
+
+Could you please check your SIM card status by using the `check_sim_status` command on your phone?
+[023] USER CALLS check_sim_status({})
+[024] TOOL->USER: No SIM card detected in the phone.
+[025] USER: Okay, I’ve reseated the SIM. Let me know what the next step is.
+[026] AGENT: 
+
+Thank you for reseating the SIM card. Now let's check if the SIM card is properly recognized and if you have cellular service.
+
+Could you please use the `check_sim_status` command on your phone to see if the SIM card is now active?
+[027] USER CALLS check_sim_status({})
+[028] TOOL->USER: No SIM card detected in the phone.
+[029] USER: Looks like the phone still isn’t detecting the SIM after reseating it. The next step is usually to reboot the device so it can re‑initialize the hardware. Could you go ahead and restart the phone? Once it’s back on, we can check the SIM status again.
+[030] AGENT: 
+
+You're right - after reseating the SIM card, a reboot is often needed to re-initialize the hardware. Please use the `reboot_device` command on your phone to restart it completely.
+
+Once your phone has finished restarting, let me know and we'll check the SIM status again.
+[031] USER CALLS reboot_device({})
+[032] TOOL->USER: Restarting network services...
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[033] USER: The phone’s rebooted now. Let me know what you’d like me to check next.
+[034] AGENT: 
+
+Great, your phone has been rebooted. Now let's check if the SIM card is properly recognized.
+
+Could you please use the `check_sim_status` command on your phone to see if the SIM card is now active?
+[035] USER CALLS check_sim_status({})
+[036] TOOL->USER: No SIM card detected in the phone.
+[037] USER: I’m sorry this is still happening. Since the phone can’t see the SIM at all, the most likely causes are:
+
+1. **The SIM itself is faulty or not making proper contact** – even after reseating it, the hardware isn’t detecting it.  
+2. **The SIM slot or contacts in the phone are dirty or damaged** – a gentle clean with a soft, dry cloth might help.  
+3. **The SIM is not activated for roaming** – sometimes carriers need to enable international roaming on the SIM before it works abroad.
+
+Here’s what we can try next, one step at a time:
+
+1. **Clean the SIM contacts** – power the phone off, remove the SIM, gently wipe the gold contacts with a dry, lint‑free cloth, re‑insert it, and then power the phone back on.  
+2. **Try the SIM in another phone** (if you have one handy) to see whether it’s recognized there. If it works in another device, the issue is likely the slot on this phone.  
+3. **If the SIM still isn’t detected in any phone**, we’ll need to request a replacement SIM from the carrier (they can ship a new one to your address in France).
+
+Which of these options would you like to try first? If you prefer, I can also open a replacement‑SIM request for you right now.
+[038] AGENT: 
+
+I understand the SIM is still not being detected. Let me first verify the current SIM status to confirm what we're working with.
+
+Could you please use the `check_sim_status` command on your phone again to see the current status of the SIM card?
+[039] USER CALLS check_sim_status({})
+[040] TOOL->USER: No SIM card detected in the phone.
+[041] USER: Sure, please go ahead and open a replacement‑SIM request for my line (555‑123‑2002) and have the new card shipped to my current address in France. Let me know what information you need from me to get that set up.
+[042] AGENT CALLS transfer_to_human_agents({"summary": "Customer John Smith (C1001, line L1002, phone 555-123-2002) is abroad in France and cannot send MMS or use mobile data. SIM card is not being detected by the phone even after reseating and rebooting. Roaming has been enabled on the line. Customer needs a replacement SIM card shipped to their current address in France. Account address shows 123 Main St, Anytown, CA 90210, but customer is currently in France. Requires human agent assistance for SIM replacement request and international shipping arrangements."})
+[043] TOOL->AGENT: Transfer successful
+[044] AGENT: 
+
+YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[045] USER: ###TRANSFER###

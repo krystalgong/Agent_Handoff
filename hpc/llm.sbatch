@@ -52,7 +52,7 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 LITELLM_LOCAL_MODEL_COST_MAP=True
 
 field() { $VPY - "$1" "$2" <<PY
 import sys, yaml
-m = yaml.safe_load(open("$REPO/configs/models.yaml"))["models"][sys.argv[1]]
+m = yaml.safe_load(open("${MODELS_YAML:-$REPO/configs/models.yaml}"))["models"][sys.argv[1]]
 print(m.get(sys.argv[2], ""))
 PY
 }
@@ -76,12 +76,20 @@ serve() {  # serve <model-key> <first-gpu>
     mkdir -p $NODE/overlays && ls -d $NODE/overlays/*-$ov >/dev/null 2>&1 || tar xf $ASSETS/overlays/$ov.tar -C $NODE/overlays
     pp=$(ls -d $NODE/overlays/*-$ov | head -1); echo "$key uses overlay $ov ($pp)"   # tar holds <builder>-<ov>/
   fi
+  if curl -s -m 3 localhost:$port/v1/models >/dev/null 2>&1; then
+    echo "port $port already serves something else on $(hostname): refusing to share it"; exit 1; fi
   PYTHONPATH=$pp CUDA_VISIBLE_DEVICES=$gpus $VPY -m vllm.entrypoints.openai.api_server \
       --model $local_dir --served-model-name $repo --port $port --tensor-parallel-size $n \
       --gpu-memory-utilization 0.90 $flags > $log 2>&1 &
   pid=$!
   for i in $(seq 1 180); do   # up to 45 min (first start compiles kernels)
-    curl -s localhost:$port/v1/models | grep -q "$repo" && { echo "$key up on :$port after $((i*15))s"; NEXT_GPU=$((g0 + n)); return 0; }
+    if curl -s localhost:$port/v1/models | grep -q "$repo"; then
+      sleep 5   # the answering server must be OUR process (job 24250703: ours died on "address in use" while
+                # another job's GLM answered on the same port)
+      kill -0 $pid 2>/dev/null && grep -q "Application startup complete" $log || {
+        echo "vLLM $key: port $port answered but our server is not running"; tail -20 $log; exit 1; }
+      echo "$key up on :$port after $((i*15))s (pid $pid)"; NEXT_GPU=$((g0 + n)); return 0
+    fi
     kill -0 $pid 2>/dev/null || { echo "vLLM $key died"; tail -40 $log; exit 1; }
     sleep 15
   done
@@ -91,6 +99,31 @@ serve() {  # serve <model-key> <first-gpu>
 if [ "${CMD%% *}" = "resume" ]; then (cd $REPO && ./run.sh $CMD --check-args) || { echo "bad CMD for this code version"; exit 2; }; fi
 trap 'pkill -P $$ || true; rm -rf $NODE' EXIT
 nvidia-smi --query-gpu=index,name,memory.total --format=csv
+# job-local model registry: every served model gets a FREE port on this node (fixed ports collide when two jobs
+# share a node; job 24250703). Everything in this job (serve, ./run.sh) reads it through MODELS_YAML.
+export MODELS_YAML=$NODE/models.yaml
+$VPY - "$REPO/configs/models.yaml" "$MODELS_YAML" $MODELS <<'PY'
+import random, socket, sys, yaml
+src, dst, keys = sys.argv[1], sys.argv[2], sys.argv[3:]
+cfg = yaml.safe_load(open(src))
+used = set()
+def free():
+    while True:
+        p = random.randint(20000, 60000)
+        if p in used:
+            continue
+        with socket.socket() as s:
+            try:
+                s.bind(("127.0.0.1", p)); used.add(p); return p
+            except OSError:
+                pass
+for k in keys:
+    m = cfg["models"][k]; old = m["port"]; p = free()
+    m["port"] = p
+    m.setdefault("args", {})["api_base"] = f"http://localhost:{p}/v1"
+    print(f"port {k}: {p} (config default {old})")
+yaml.safe_dump(cfg, open(dst, "w"), sort_keys=False)
+PY
 NEXT_GPU=0
 for m in $MODELS; do serve $m $NEXT_GPU; done
 cd $REPO

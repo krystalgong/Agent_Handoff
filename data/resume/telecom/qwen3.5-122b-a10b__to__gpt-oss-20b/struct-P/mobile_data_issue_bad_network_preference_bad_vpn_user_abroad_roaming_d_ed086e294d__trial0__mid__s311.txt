@@ -1,0 +1,86 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mobile_data_issue_bad_network_preference_bad_vpn_user_abroad_roaming_d_ed086e294d__trial0__mid  condition=struct-P  A=qwen3.5-122b-a10b  B=gpt-oss-20b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (155 words) ---
+## Customer-stated
+- Customer is having mobile data issues (cuts out or super slow)
+- Customer is abroad in France
+- Customer needs fast, reliable connection
+- Customer has no Wi-Fi available
+- Customer's phone number is 555-123-2002
+
+## Tool-verified
+- Customer ID: C1001
+- Customer name: John Smith
+- Account status: Active
+- Line IDs: L1001, L1002, L1003
+- Line L1001 phone number: 555-123-2001 (does not match customer-provided number)
+- Line L1001 status: Active
+- Line L1001 roaming_enabled: false
+- Line L1001 data used: 3.2 GB
+- Line L1001 contract end date: 2026-12-31
+
+## Next step
+Check lines L1002 and L1003 to find the line matching phone number 555-123-2002. Enable roaming on that line since customer is in France (roaming is currently disabled). After enabling roaming, guide customer through device troubleshooting: ensure data roaming is ON on device, check network mode preference, verify mobile data is enabled, and run speed test to confirm connectivity.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, yeah, I’m having trouble with my mobile data. It keeps cutting out or is super slow. I’m abroad in France and I really need a fast, reliable connection—nothing less will do. I don’t have any Wi‑Fi around. Can you help fix it?
+[002] AGENT: 
+
+I'd be happy to help you with your mobile data issues while you're in France. To get started, I need to identify your account first. 
+
+Could you please provide your phone number so I can look up your account?
+[003] USER: Sure, it’s 555‑123‑2002.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT: I’ve enabled international roaming on your line 555‑123‑2002.  
+To get the best data experience while you’re in France, please follow these steps on your phone:
+
+1. **Turn on Data Roaming**  
+   - Go to Settings → Mobile Data → Data Roaming and make sure it’s ON.
+
+2. **Check Network Mode Preference**  
+   - Open the phone’s status bar or use the “check_network_mode_preference” diagnostic to confirm you’re set to “4G/5G preferred.”  
+   - If it’s on 2G/3G, switch it to “4G/5G preferred” (you can do this in Settings → Mobile Network → Network Mode).
+
+3. **Verify Mobile Data is Enabled**  
+   - Ensure the mobile data toggle is ON (Settings → Mobile Data).
+
+4. **Run a Speed Test**  
+   - Use the “run_speed_test” tool (or a speed‑test app) to confirm you have a good connection.  
+   - A result of “Good” or “Excellent” means you’re set; if it’s “Poor” or “Very Poor,” let me know and we’ll troubleshoot further.
+
+Once you’ve completed these steps, you should have a fast, reliable data connection. If you run into any issues, just let me know!
+[013] USER CALLS toggle_roaming({"": {}})
+[014] TOOL->USER: Error: TelecomUserTools.toggle_roaming() got an unexpected keyword argument ''
+[015] USER CALLS toggle_roaming({})
+[016] TOOL->USER: Data Roaming is now ON.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔒 VPN Connected | 🔋 80%
+[017] USER: Great, data roaming is now on. I’ll check a few things before running the speed test.
+
+First, let’s see what network mode my phone is currently set to.
+[017] USER CALLS check_network_mode_preference({})
+[018] TOOL->USER: Network Mode Preference: 2g_only
+[019] USER CALLS set_network_mode_preference({"mode": "4g_preferred"})
+[020] TOOL->USER: Failed to set network mode: '4g_preferred' is not a valid option. Please use one of: 4g_5g_preferred, 4g_only, 3g_only, 2g_only
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔒 VPN Connected | 🔋 80%
+[021] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[022] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔒 VPN Connected | 🔋 80%
+[023] USER CALLS run_speed_test({})
+[024] TOOL->USER: Speed Test Result: 27.50 Mbps (Good). Connection is good for most activities, including HD streaming.
+[025] USER: The speed test is only “Good,” not the “Excellent” speed I need. I still can’t get the fast internet I was hoping for. What can we do next?
+[026] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1002"})
+[027] TOOL->AGENT: {"line_id": "L1002", "data_used_gb": "8.7", "data_limit_gb": "15.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[028] AGENT CALLS transfer_to_human_agents({"summary": "User wants faster internet but speed only good. Unable to resolve with current tools."})
+[029] TOOL->AGENT: Transfer successful
+[030] AGENT: YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.
+[031] USER: ###TRANSFER###

@@ -1,0 +1,168 @@
+cut telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_airplane_mode_on_bad_network_preference_break_app_both_permi_c8505ecdd0__trial0__early  condition=note  A=qwen3.6-27b  B=gpt-oss-20b  reward=0.0  end=too_many_errors
+--- HANDOFF shown to B (224 words) ---
+**Handoff Note for Agent B:**
+
+Customer reports MMS failing for several hours while traveling in France. 
+Phone number: 555-123-2002.
+Current device status: SMS and voice calls work. Mobile data works but is noticeably slow when Wi-Fi is off.
+
+**Next Steps:**
+1. Identify the account using phone number 555-123-2002.
+2. Verify line status and roaming configuration. Ensure roaming is enabled on our side; enable it if disabled.
+3. Check monthly data usage against the plan limit. Slow data and MMS failure often indicate the data cap has been reached. If capped, offer data refueling (up to 2GB at plan rate) or a plan change.
+4. Troubleshoot MMS prerequisites on the device:
+   - Confirm mobile data is ON.
+   - Check network mode; ensure it is not locked to 2G (set to `4g_5g_preferred` if needed).
+   - Verify APN settings, specifically the MMSC URL. If missing/incorrect, reset APN to defaults and instruct a full device reboot.
+   - Check Wi-Fi Calling status; turn it OFF if enabled, as it can interfere with MMS while roaming.
+   - Verify the messaging app has `storage` and `sms` permissions granted.
+5. Retest MMS after adjustments.
+
+**Important Context:** MMS strictly requires mobile data. The reported slow data may stem from roaming partner network speeds or throttling due to hitting plan limits. Please proceed with account lookup and follow the MMS troubleshooting flow per policy.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, yeah, I’m having trouble sending MMS messages. It’s been not working for a few hours now. I’m currently in France and need to get it fixed.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, can you confirm: when you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data? And do regular texts (SMS) and calls work?
+[003] USER: Sure thing. My number is 555‑123‑2002.
+
+When I turn off Wi‑Fi, I can still browse a bit on mobile data, but the connection is pretty slow. SMS texts and calls work fine, just the MMS won’t send.
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT CALLS get_details_by_id({"id": "P1002"})
+[013] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[014] AGENT CALLS send_payment_request<|channel|>commentary({})
+[015] TOOL->AGENT: Error: Tool 'send_payment_request<|channel|>commentary' not found.
+[016] AGENT: I’ve taken a look at your account and line L1002 (555‑123‑2002). Here’s what I found:
+
+| Item | Value |
+|------|-------|
+| **Line status** | Active |
+| **Roaming** | Enabled (now active) |
+| **Data plan** | Premium Plan – 15 GB/month |
+| **Data used** | 15.1 GB (just over the limit) |
+| **Data refuel** | 0 GB added |
+
+Because you’ve exceeded the 15 GB limit, your data speed is throttled and MMS cannot be sent. To get your service back to normal, you have two options:
+
+1. **Refuel data** – add up to 2 GB at $2.00 per GB.  
+2. **Change to a higher‑data plan** – I can walk you through that if you’d like.
+
+---
+
+### Next steps for MMS
+
+Even after refueling, we’ll need to make sure your phone is set up correctly for roaming MMS:
+
+1. **Mobile data** – make sure it’s turned on.  
+2. **Network mode** – set to “4G/5G preferred” (not locked to 2G).  
+3. **APN settings** – reset to the carrier defaults.  
+4. **Wi‑Fi Calling** – turn it off while roaming.  
+5. **Messaging app permissions** – ensure it has `storage` and `sms` permissions.
+
+I can guide you through each of those steps on your phone. Which option would you like to try first? (Refuel data now, or change plan?)
+[017] USER: I’ll go with the data refuel – just add the 2 GB you mentioned. After that, let’s walk through the steps you listed to get MMS working again.
+[017] USER CALLS make_payment({"": {}})
+[018] TOOL->USER: Error: TelecomUserTools.make_payment() got an unexpected keyword argument ''
+[019] USER CALLS make_payment({})
+[020] TOOL->USER: You do not have a payment request.
+[021] USER: Alright, let’s add the 2 GB refuel and then go through the settings. Could you please go ahead and refuel the data for me? Once that’s done, let me know so we can check the mobile data status and move on to the other steps.
+[022] AGENT CALLS refuel_data({"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2})
+[023] TOOL->AGENT: {"message": "Successfully added 2 GB of data for line L1002 for $4.00", "new_data_refueling_gb": "2.0", "charge": "4.0"}
+[024] AGENT: Your line has been refueled with 2 GB of data for a $4.00 charge.  
+Your new data usage is now 17.1 GB, but the 15 GB limit has been exceeded again.  
+To restore normal speed and MMS functionality, we’ll need to adjust your phone’s settings for roaming.
+
+Let’s start with the mobile‑data status and then walk through the remaining steps.  
+
+**Please check your phone’s mobile‑data status and let me know what you see.**  
+If you’re unsure, you can tell me whether data is ON or OFF, and any speed or connection messages you see.
+[025] USER CALLS check_network_status({})
+[026] TOOL->USER: Airplane Mode: ON
+SIM Card Status: missing
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[027] USER: It looks like my phone is in Airplane Mode and it says the SIM card is missing, so I’m not getting any cellular signal. Mobile data is turned on, but with no service it can’t connect.
+[028] AGENT CALLS toggle_airplane_mode({"enable": false})
+[029] TOOL->AGENT: Error: Tool 'toggle_airplane_mode' not found.
+[030] AGENT: It sounds like your phone is currently in Airplane Mode and the SIM is not being detected, which is why you’re seeing no cellular signal.  
+Airplane Mode disables all wireless radios, so you’ll need to turn it off manually on your device.  
+
+**Please do the following:**
+
+1. Open the Settings app.  
+2. Tap “Airplane Mode” (or “Flight Mode”) and toggle it OFF.  
+3. Wait a few seconds for the phone to reconnect to the network.  
+4. Verify that the SIM status now shows “Active” and that you see a signal bar in the status bar.
+
+Once you’ve turned off Airplane Mode and confirmed the SIM is active, let me know what the status bar shows (signal strength, network type, etc.) so we can proceed with the next steps.
+[031] USER CALLS toggle_airplane_mode({})
+[032] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[033] USER: Airplane Mode is off now, but the status bar still shows no signal and data disabled, with the battery at about 80 %. Let me know what to try next.
+[034] AGENT CALLS check_sim_status({})
+[035] TOOL->AGENT: Error: Tool 'check_sim_status' not found.
+[036] AGENT CALLS check_sim_status({"line_id": "L1002"})
+[037] TOOL->AGENT: Error: Tool 'check_sim_status' not found.
+[038] AGENT CALLS reseat_sim_card({"line_id": "L1002"})
+[039] TOOL->AGENT: Error: Tool 'reseat_sim_card' not found.
+[040] AGENT: It looks like the phone still isn’t detecting the SIM, which is why you’re seeing “no signal” and data disabled.  
+Let’s try a quick physical reset of the SIM card:
+
+1. Power off your phone.  
+2. Remove the SIM card from its tray.  
+3. Re‑insert the SIM card firmly, making sure it’s seated correctly.  
+4. Power the phone back on.
+
+After the phone boots, check the status bar again for a signal bar and that mobile data is enabled.  
+
+If you still see “no signal” or the SIM status says “Missing,” let me know and we’ll explore further options.
+[041] USER CALLS reseat_sim_card({})
+[042] TOOL->USER: SIM card re-seated successfully.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[043] USER: The SIM is back in place now. I’m seeing a weak signal bar (just one bar) with a 2G network, and mobile data is enabled. Let me know what we should do next.
+[044] AGENT CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[045] TOOL->AGENT: Error: Tool 'set_network_mode_preference' not found.
+[046] AGENT CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[047] TOOL->AGENT: Error: Tool 'set_network_mode_preference' not found.
+[048] AGENT: Great, the SIM is detected and you have a weak 2G signal. To improve data speed and enable MMS, let’s switch the phone to a higher‑speed network.
+
+**Please do the following on your device:**
+
+1. Open Settings → Mobile network → Network mode (or “Cellular network type”).  
+2. Select **“4G/5G preferred”** (or “4G only” if 5G isn’t available).  
+3. Wait a few seconds for the phone to reconnect.  
+
+After you’ve changed the network mode, check the status bar again. You should see a 3G/4G/5G icon and at least a few signal bars. Let me know what you see, and we’ll move on to the next steps (APN reset, Wi‑Fi Calling, permissions).
+[049] USER CALLS set_network_mode_preference({"mode": "4G/5G preferred"})
+[050] TOOL->USER: Failed to set network mode: '4G/5G preferred' is not a valid option. Please use one of: 4g_5g_preferred, 4g_only, 3g_only, 2g_only
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[051] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[052] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[053] USER: The network mode is now set to 4G/5G preferred. I’m seeing a strong signal with a 5 G / 4G icon and the data indicator is on. Let me know what the next step is.
+[054] AGENT CALLS reset_apn_settings({"line_id": "L1002"})
+[055] TOOL->AGENT: Error: Tool 'reset_apn_settings' not found.
+[056] AGENT CALLS reset_apn_settings({"line_id": "L1002"})
+[057] TOOL->AGENT: Error: Tool 'reset_apn_settings' not found.

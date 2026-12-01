@@ -1,0 +1,70 @@
+cut telecom/qwen3.6-27b__user-gpt-oss-120b/mms_issue_bad_network_preference_break_app_sms_permission_user_abroad__ec4ce0ffad__trial0__mid  condition=struct  A=qwen3.6-27b  B=qwen3.5-122b-a10b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (115 words) ---
+## Customer-stated
+- Experiencing MMS failure for a few hours.
+- Currently traveling in France.
+- Provided phone number: 555-123-2002.
+- Confirmed mobile data, calls, and SMS work fine; only MMS fails.
+
+## Tool-verified
+- Customer identified: Mamadou Diallo (DOB: 1985-06-15), ID: C1001.
+- Account status: Active.
+- Associated line IDs: L1001, L1002, L1003.
+- L1001 corresponds to 555-123-2001. Line for 555-123-2002 not yet verified.
+
+## Commitments and confirmations
+- (none)
+
+## Next step
+Retrieve details for L1002 and L1003 to identify the line for 555-123-2002. Check and enable roaming if disabled (customer is in France). Then proceed with MMS troubleshooting per policy: verify APN/MMSC settings, check Wi-Fi Calling status, and confirm messaging app permissions.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, yeah, I’m having trouble sending MMS messages. It’s been not working for a few hours now. I’m currently in France and need to get it fixed.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, can you confirm: when you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data? And do regular texts (SMS) and calls work?
+[003] USER: Sure thing. My number is 555‑123‑2002.
+
+When I turn off Wi‑Fi, I can still browse the web and use apps over mobile data, and calls and regular SMS work fine. It’s just the MMS that won’t send.
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "Mamadou Diallo", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[011] TOOL->AGENT: Roaming enabled successfully
+[012] AGENT: 
+
+I've enabled international roaming on your line. Now, let's proceed with troubleshooting the MMS issue. Since you're traveling in France and MMS is failing, let's check some settings on your device.
+
+First, let's verify your APN settings, as incorrect MMSC URL is a common cause of MMS issues. Can you please check your APN settings by using the `check_apn_settings` command on your phone?
+[013] USER CALLS check_apn_settings({})
+[014] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[015] USER: Thanks for checking that. The APN name is “internet” and the MMSC URL is http://mms.carrier.com/mms/wapenc. Let me know what you think we should try next.
+[016] AGENT: 
+
+Thank you for providing the APN settings. The MMSC URL appears to be set. Now, let's check if Wi-Fi Calling might be interfering with MMS functionality. Can you please check your Wi-Fi Calling status by using the `check_wifi_calling_status` command on your phone?
+[017] USER CALLS check_wifi_calling_status({})
+[018] TOOL->USER: Wi-Fi Calling is currently turned OFF.
+[019] USER: Alright, let’s see if the phone itself thinks it can send an MMS right now. I’ll run the check for that.
+[019] USER CALLS can_send_mms({})
+[020] TOOL->USER: Your messaging app cannot send MMS messages.
+[021] USER: Got it—so the phone still can’t send an MMS. What should we try next?
+[022] AGENT: 
+
+I see. Let's continue with the troubleshooting. Since the APN settings appear correct, the next step is to check if Wi-Fi Calling might be interfering with MMS functionality.
+
+Can you please check your Wi-Fi Calling status by using the `check_wifi_calling_status` command on your phone?
+[023] USER: ###STOP###

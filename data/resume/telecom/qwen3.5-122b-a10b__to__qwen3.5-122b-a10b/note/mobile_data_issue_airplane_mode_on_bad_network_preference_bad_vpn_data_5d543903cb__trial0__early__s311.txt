@@ -1,0 +1,158 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mobile_data_issue_airplane_mode_on_bad_network_preference_bad_vpn_data_5d543903cb__trial0__early  condition=note  A=qwen3.5-122b-a10b  B=qwen3.5-122b-a10b  reward=0.0  end=user_stop
+--- HANDOFF shown to B (205 words) ---
+Handoff to Agent B:
+
+Customer: Phone number 555-123-2002, currently roaming in France.
+
+Issue: Mobile data not working properly - cuts out or extremely slow. Customer needs excellent internet speed. No Wi-Fi available, relies on cellular data.
+
+What Customer Confirmed:
+- Data Roaming is ON on device
+- No specific error message - webpages hang/load slowly then stop
+- Calls and SMS work fine while abroad
+
+Agent A Actions Completed:
+- Initiated account identification (phone number provided)
+- Gathered initial troubleshooting info (roaming status, error behavior, voice/SMS status)
+
+Next Steps Required:
+1. Look up customer account using phone number 555-123-2002
+2. Verify line status, plan details, data usage vs. plan limits
+3. Check if line is roaming-enabled on our side
+4. Continue mobile data troubleshooting per tech support policy:
+   - Check device network status (signal strength, network type, mobile data enabled)
+   - Verify network mode preference (ensure not on 2G/3G)
+   - Check for Data Saver mode, VPN issues
+   - Verify APN settings (MMSC URL)
+   - Run speed test to assess connection quality
+   - Check if data limit exceeded (may need data refueling or plan change)
+
+Customer is abroad and needs immediate resolution for data connectivity. Prioritize checking roaming enablement on our side and data usage limits.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hi, my mobile data is basically not working. It either cuts out or is super slow, and I’m abroad in France. I need excellent internet speed on my phone right now—no slower options. I don’t have Wi‑Fi, so I need the cellular data fixed.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line that's having issues, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) On your phone, is Data Roaming turned ON in Settings?
+2) Do you see any error message when trying to use mobile data in France, or does it just time out?
+3) Are regular calls and SMS texts working on this line while abroad?
+[003] USER: - Phone number: 555‑123‑2002  
+
+1) Yes, Data Roaming is turned **ON**.  
+2) No specific error message—when I try to load a webpage it just hangs or loads extremely slowly, then sometimes it stops completely.  
+3) Calls and SMS work fine while I’m in France.
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[004] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[005] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[006] AGENT CALLS get_details_by_id({"id": "L1001"})
+[007] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[008] AGENT CALLS get_details_by_id({"id": "L1002"})
+[009] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 8.7, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[010] AGENT: 
+
+I found the customer account. The line with phone number 555-123-2002 is L1002. I can see that **roaming_enabled is false** on our side. This is likely the main issue since the customer is roaming in France.
+
+Let me check the plan details to understand the data limits and also check current data usage.
+
+
+[010] AGENT CALLS get_details_by_id({"id": "P1002"})
+[011] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[012] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1002"})
+[013] TOOL->AGENT: {"line_id": "L1002", "data_used_gb": "8.7", "data_limit_gb": "15.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[014] AGENT: 
+
+I can see the issue now. The line L1002 (555-123-2002) has **roaming_enabled: false** on our side. Even though the customer has Data Roaming turned ON on their device, the line itself is not roaming-enabled on our network, which would prevent data from working properly while abroad.
+
+The customer is using 8.7 GB out of 15 GB limit, so they haven't exceeded their data limit.
+
+According to the policy, if a user is traveling outside their home network and the line is not roaming enabled, I should enable it at no cost for the user.
+
+Let me enable roaming on this line first.
+
+
+[014] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[015] TOOL->AGENT: Roaming enabled successfully
+[016] AGENT: 
+
+Good, I've enabled roaming on the line. Now I need to continue troubleshooting the mobile data issues. Let me guide the customer through some diagnostic steps to check their device status.
+
+First, let me have them check their network status to see the current signal strength, network type, and whether mobile data is enabled.
+
+
+[016] AGENT CALLS get_details_by_id({"id": "D1002"})
+[017] TOOL->AGENT: {"device_id": "D1002", "device_type": "phone", "model": "Smartphone Pro Max", "imei": "234567890123456", "is_esim_capable": true, "activated": true, "activation_date": "2025-02-15 11:45:00", "last_esim_transfer_date": "2025-01-20 09:30:00"}
+[018] AGENT: 
+
+Now I need to guide the customer through troubleshooting steps. Let me start by having them check their network status to see the current connection details.
+
+Could you please **check_network_status** on your phone to see your current connection status, signal strength, network type, and whether mobile data is enabled?
+[019] USER CALLS check_network_status({})
+[020] TOOL->USER: Airplane Mode: ON
+SIM Card Status: active
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[021] USER CALLS toggle_airplane_mode({})
+[022] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔽 Data Saver | 🔒 VPN Connected | 🔋 80%
+[023] USER: Thanks for checking. I see Airplane Mode was on, which would definitely kill the connection. I’ve turned it off, and now the status bar shows a weak 2G signal with data enabled.
+
+Can we run a speed test now to see what I’m getting? If it’s still not excellent, let me know the next steps.
+[024] AGENT: 
+
+Great, you've turned off Airplane Mode. Let's run a speed test to see your current connection quality.
+
+Please **run_speed_test** on your phone to check your current internet connection speed.
+[025] USER CALLS run_speed_test({})
+[026] TOOL->USER: Speed Test Result: 0.00 Mbps (Very Poor). Connection is very slow. Basic web browsing might be difficult.
+[027] USER: Okay, let’s try a few things to get you back on a proper LTE/5G network.
+
+1. **Switch the preferred network mode** – set it to LTE/4G (or 5G if your phone supports it) instead of the default 2G/3G.  
+2. **Reset the APN settings** to the carrier defaults – sometimes a bad APN can block data.  
+3. **Reseat the SIM card** – pulling it out and putting it back in can refresh the connection, especially when roaming.
+
+Could you start with step 1 and **set the network mode preference** to LTE/4G (or 5G if available)? Let me know once it’s done, and we’ll move on to the next step.
+[028] AGENT: 
+
+Please **set_network_mode_preference** with mode `"4g_5g_preferred"` to allow your phone to connect to 4G/5G networks instead of 2G.
+
+Let me know once that's done, and we'll proceed to the next step.
+[029] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[030] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔽 Data Saver | 🔒 VPN Connected | 🔋 80%
+[031] USER: Nice, the status bar now shows an excellent 5G signal. Let’s see if that translates into real speed.
+
+Please run another **run_speed_test** so we can confirm the connection quality.
+[031] USER CALLS run_speed_test({})
+[032] TOOL->USER: Speed Test Result: 5.50 Mbps (Fair). Connection is okay for web browsing and some standard definition streaming.
+[033] USER: The speed test is still only fair even though the signal looks excellent. Let’s try a couple more things:
+
+1. **Turn off Data Saver** – it can throttle speeds.  
+2. **Reset the APN settings** back to the carrier defaults.  
+
+Could you first **toggle the Data Saver mode** off? Let me know when it’s done, and then we’ll move on to resetting the APN.
+[034] AGENT: 
+
+Please **toggle_data_saver_mode** to turn Data Saver mode OFF. This will help prevent any throttling of your data speeds.
+
+Let me know once that's done, and we'll proceed to reset the APN settings.
+[035] USER CALLS toggle_data_saver_mode({})
+[036] TOOL->USER: Data Saver Mode is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔒 VPN Connected | 🔋 80%
+[037] USER CALLS reset_apn_settings({})
+[038] TOOL->USER: APN settings will reset at reboot.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔒 VPN Connected | 🔋 80%
+[039] USER: ###STOP###

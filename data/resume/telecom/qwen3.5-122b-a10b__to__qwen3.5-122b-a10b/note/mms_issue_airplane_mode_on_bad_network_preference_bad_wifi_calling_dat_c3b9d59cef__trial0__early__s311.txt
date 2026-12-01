@@ -1,0 +1,228 @@
+cut telecom/qwen3.5-122b-a10b__user-gpt-oss-120b/mms_issue_airplane_mode_on_bad_network_preference_bad_wifi_calling_dat_c3b9d59cef__trial0__early  condition=note  A=qwen3.5-122b-a10b  B=qwen3.5-122b-a10b  reward=1.0  end=user_stop
+--- HANDOFF shown to B (224 words) ---
+Handoff to Agent B:
+
+Customer reports MMS not working while abroad in France. Initial troubleshooting revealed Airplane Mode was ON with SIM Card Status showing "Missing." Customer has now turned off Airplane Mode, but device still shows "No Signal" and "Data Disabled."
+
+Critical pending items:
+1. Customer has NOT been identified yet - need phone number, customer ID, or full name + DOB to look up account
+2. SIM card shows as "Missing" - this is likely the root cause of no service. After account identification, guide customer to reseat_sim_card
+3. Customer is roaming in France - will need to verify line roaming status and enable if needed
+4. MMS troubleshooting cannot proceed until cellular service is restored
+
+Next steps for Agent B:
+- First, identify the customer using phone number, customer ID, or name+DOB
+- Check line status, roaming enablement, and data usage/limits
+- Guide customer to reseat SIM card (since status showed "Missing")
+- After SIM reseat, have customer reboot_device
+- Verify service is restored (signal bars, network type)
+- Then proceed with MMS troubleshooting: check mobile data works, verify APN/MMSC settings, check network mode (ensure not on 2G), check Wi-Fi Calling status, verify messaging app permissions
+
+Note: Customer confirmed they cannot browse on mobile data currently due to no service. Roaming indicator was not visible due to Airplane Mode being ON.
+---
+
+[000] AGENT: Hi! How can I help you today?
+[001] USER: Hey, I’m having trouble sending MMS messages. It’s been not working for a few hours, and I need to get it fixed. I’m currently abroad in France.
+[002] AGENT: 
+
+I can help with that. First, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Also, while we get that ready, could you confirm:
+1) When you turn off Wi‑Fi in France, can you browse the web or use apps on mobile data?
+2) Do you see a roaming indicator (like an "R" or your carrier name with a roaming symbol) on your phone's status bar?
+[003] USER CALLS check_status_bar({})
+[004] TOOL->USER: Status Bar: ✈️ Airplane Mode | 🔋 80%
+[005] USER CALLS check_network_status({})
+[006] TOOL->USER: Airplane Mode: ON
+SIM Card Status: missing
+Cellular Connection: no_service
+Cellular Signal: none
+Cellular Network Type: none
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[007] USER: 1) I can’t browse anything on mobile data – it just won’t connect.  
+2) The status bar only shows the airplane‑mode icon; there’s no roaming symbol or carrier name.
+[008] AGENT: 
+
+Thanks for the details. The airplane-mode icon in your status bar is the key issue here—airplane mode disables all wireless communications, including cellular service and mobile data, which MMS requires.
+
+Before I proceed, I need to identify your account. Please provide one of the following:
+- The phone number for the line having the MMS issue, or
+- Your customer ID, or
+- Your full name and date of birth (YYYY-MM-DD)
+
+Once I have that, I'll guide you through turning off airplane mode and then check your line's roaming settings for France.
+[009] USER: Okay, please turn off airplane mode on my phone.
+[009] USER CALLS toggle_airplane_mode({})
+[010] TOOL->USER: Airplane Mode is now OFF.
+Status Bar: 📵 No Signal | 📵 Data Disabled | 🔋 80%
+[011] USER: Airplane mode is now off. Let me know what to check next.
+
+============================== HANDOFF CUT (Agent B starts here) ==============================
+
+[012] AGENT: 
+
+Thank you for turning off Airplane Mode. Before I can assist you further, I need to identify your account. 
+
+Could you please provide your phone number so I can look up your account?
+[013] USER: Sure, it’s 555‑123‑2002.
+[014] AGENT CALLS get_customer_by_phone({"phone_number": "555-123-2002"})
+[015] TOOL->AGENT: {"customer_id": "C1001", "full_name": "John Smith", "date_of_birth": "1985-06-15", "email": "john.smith@example.com", "phone_number": "555-123-2002", "address": {"street": "123 Main St", "city": "Anytown", "state": "CA", "zip_code": "90210"}, "account_status": "Active", "payment_methods": [{"method_type": "Credit Card", "account_number_last_4": "1235", "expiration_date": "12/2026"}], "line_ids": ["L1001", "L1002", "L1003"], "bill_ids": ["B1001", "B1002", "B1003"], "created_at": "2025-01-15 10:30:00", "last_extension_date": null, "goodwill_credit_used_this_year": 25.0}
+[016] AGENT CALLS get_details_by_id({"id": "L1001"})
+[017] TOOL->AGENT: {"line_id": "L1001", "phone_number": "555-123-2001", "status": "Active", "plan_id": "P1001", "device_id": "D1001", "data_used_gb": 3.2, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2025-01-10", "last_sim_replacement_date": null, "suspension_start_date": null}
+[018] AGENT: 
+
+Let me check the other lines to find the one associated with phone number 555-123-2002.
+
+
+[018] AGENT CALLS get_details_by_id({"id": "L1002"})
+[019] TOOL->AGENT: {"line_id": "L1002", "phone_number": "555-123-2002", "status": "Active", "plan_id": "P1002", "device_id": "D1002", "data_used_gb": 15.1, "data_refueling_gb": 0.0, "roaming_enabled": false, "contract_end_date": "2026-12-31", "last_plan_change_date": "2024-12-15", "last_sim_replacement_date": "2025-01-20", "suspension_start_date": null}
+[020] AGENT: 
+
+I found your account. You have line L1002 with phone number 555-123-2002. I can see that:
+- The line status is Active
+- Roaming is currently **disabled** on this line
+- You're currently in France (roaming)
+
+Since you're abroad in France, you'll need roaming enabled to use data. Let me first check your current SIM status on the device, as the handoff mentioned the SIM was showing as "Missing".
+
+Could you please check your SIM card status by using the **check_sim_status** command on your phone?
+[021] USER CALLS check_sim_status({})
+[022] TOOL->USER: No SIM card detected in the phone.
+[023] USER: Can you try reseating the SIM card? That should make the phone recognize it again.
+[023] USER CALLS reseat_sim_card({})
+[024] TOOL->USER: SIM card re-seated successfully.
+Status Bar: 📶¹ Poor | 2G | 📱 Data Enabled | 🔋 80%
+[025] USER: The SIM’s back in there now and the status bar shows a weak 2G signal with data enabled. Let me know what you’d like me ?
+[026] AGENT CALLS get_details_by_id({"id": "P1002"})
+[027] TOOL->AGENT: {"plan_id": "P1002", "name": "Premium Plan", "data_limit_gb": 15.0, "price_per_month": 65.0, "data_refueling_price_per_gb": 2.0}
+[028] AGENT: 
+
+I can see your line details:
+- Line L1002 is Active
+- You're on the Premium Plan with a 15GB monthly data limit
+- You've used 15.1GB, which means you've exceeded your data limit
+- Roaming is currently **disabled** on your line
+
+Since you're in France (roaming), I need to enable roaming on your line first. Let me do that now.
+
+
+[028] AGENT CALLS enable_roaming({"customer_id": "C1001", "line_id": "L1002"})
+[029] TOOL->AGENT: Roaming enabled successfully
+[030] AGENT: 
+
+Good, I've enabled roaming on your line. Now, I notice a few issues:
+
+1. **You're on a 2G network** - MMS requires at least 3G, and 2G is generally not suitable for MMS
+2. **You've exceeded your data limit** (15.1GB used vs 15GB limit) - this means data connectivity may be lost
+3. **Roaming is now enabled** on your line
+
+Let me first address the network mode issue. Since you're on 2G, you need to change your network preference to allow 4G/5G connections.
+
+Could you please use the **set_network_mode_preference** command with mode **"4g_5g_preferred"** to allow your phone to connect to faster networks?
+[031] USER CALLS set_network_mode_preference({"mode": "4g_5g_preferred"})
+[032] TOOL->USER: Preferred Network Mode set to: 4g_5g_preferred
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[033] USER: Network preference updated – I’m now seeing an excellent 5G signal and data is still enabled. What’s the next step?
+[033] USER CALLS can_send_mms({})
+[034] TOOL->USER: Your messaging app cannot send MMS messages.
+[035] USER: MMS still isn’t working. What should we try next?
+[036] AGENT CALLS get_data_usage({"customer_id": "C1001", "line_id": "L1002"})
+[037] TOOL->AGENT: {"line_id": "L1002", "data_used_gb": "15.1", "data_limit_gb": "15.0", "data_refueling_gb": "0.0", "cycle_end_date": "2025-02-28"}
+[038] AGENT: 
+
+I see the issue now. You've exceeded your data limit (15.1GB used vs 15GB limit), which means you have no data connectivity. This is why MMS isn't working - MMS requires mobile data to function.
+
+You have two options to restore data connectivity:
+1. **Refuel data** - Add up to 2GB of additional data to your line (at $2.00/GB based on your Premium Plan)
+2. **Wait until your next billing cycle** (ends 2025-02-28)
+
+Since you need MMS to work now, I can help you refuel data. How much data would you like to add? The maximum is 2GB, and it will cost $2.00 per GB (so $4.00 for 2GB).
+
+Also, before we proceed with refueling, let me check if there are other issues. You mentioned you're on 2G - let me verify your current network status and other settings.
+
+Could you please use **check_network_status** to see your current connection details?
+[039] USER CALLS check_network_status({})
+[040] TOOL->USER: Airplane Mode: OFF
+SIM Card Status: active
+Cellular Connection: connected
+Cellular Signal: excellent
+Cellular Network Type: 5G
+Mobile Data Enabled: Yes
+Data Roaming Enabled: Yes
+Wi-Fi Radio: OFF
+Wi-Fi Connected: No
+[041] USER: I’ve got a solid 5G connection now, with mobile data and roaming turned on. Data usage is still over the limit, so I’m ready to add the extra 2 GB. Please go ahead and refuel …?
+[042] AGENT CALLS refuel_data({"customer_id": "C1001", "line_id": "L1002", "gb_amount": 2})
+[043] TOOL->AGENT: {"message": "Successfully added 2 GB of data for line L1002 for $4.00", "new_data_refueling_gb": "2.0", "charge": "4.0"}
+[044] AGENT: 
+
+Great! I've successfully added 2GB of data to your line for $4.00. You now have additional data available.
+
+Now, let's continue troubleshooting the MMS issue. Since you have data connectivity now, let me check the other potential causes for MMS not working.
+
+Could you please use **check_apn_settings** to verify your APN settings, particularly the MMSC URL which is crucial for MMS?
+[045] USER CALLS check_apn_settings({})
+[046] TOOL->USER: Current APN Name: internet
+MMSC URL (for picture messages): http://mms.carrier.com/mms/wapenc
+(These are technical settings, usually best left unchanged.)
+[047] USER: The APN looks normal – “internet” with the MMSC URL set. Let me know what you’d like me to try next to get MMS working.
+[048] AGENT CALLS get_details_by_id({"id": "D1002"})
+[049] TOOL->AGENT: {"device_id": "D1002", "device_type": "phone", "model": "Smartphone Pro Max", "imei": "234567890123456", "is_esim_capable": true, "activated": true, "activation_date": "2025-02-15 11:45:00", "last_esim_transfer_date": "2025-01-20 09:30:00"}
+[050] AGENT: 
+
+Good, the APN settings look correct. Let me check the next potential issue.
+
+Could you please use **check_wifi_calling_status** to see if Wi-Fi Calling is currently enabled on your device?
+[051] USER CALLS check_wifi_calling_status({})
+[052] TOOL->USER: Wi-Fi Calling is currently turned ON.
+[053] USER: Got it – Wi‑Fi Calling is on. Let’s try turning Wi‑Fi Calling off (just in case it’s interfering) and make sure Data Saver isn’t blocking MMS. I’ll:
+
+1. Disable Wi‑Fi Calling.  
+2. Turn Data Saver off.
+
+Give me a moment.
+[053] USER CALLS toggle_wifi_calling({})
+[054] TOOL->USER: Wi-Fi Calling is now OFF.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔋 80%
+[055] USER: Now … 
+
+
+[055] USER CALLS toggle_data_saver_mode({})
+[056] TOOL->USER: Data Saver Mode is now ON.
+Status Bar: 📶⁴ Excellent | 5G | 📱 Data Enabled | 🔽 Data Saver | 🔋 80%
+[057] USER: MMS ? ?
+
+We need to check if MMS works now. Use can_send_mms.
+[057] USER CALLS can_send_mms({})
+[058] TOOL->USER: Your messaging app can send MMS messages.
+[059] USER: Great, it looks like MMS is now working. Thanks for walking through all that with me.
+[060] AGENT: 
+
+Excellent! I'm glad MMS is now working for you.
+
+To summarize what we resolved:
+1. **Enabled roaming** on your line (L1002) since you're traveling in France
+2. **Changed network mode preference** from 2G to 4G/5G preferred for better connectivity
+3. **Added 2GB of data** to your line ($4.00 charge) since you had exceeded your 15GB monthly limit
+
+Your MMS should now work properly while you're abroad. The 2GB of refueled data will be available until your billing cycle ends on 2025-02-28.
+
+Is there anything else I can help you with regarding your service?
+[061] USER: No, that’s everything. Thanks a lot for the help!
+[062] AGENT: 
+
+You're very welcome! I'm glad we could get your MMS working while you're in France. 
+
+Just to recap:
+- Roaming is now enabled on your line
+- You have 2GB of additional data available
+- Your network is set to 4G/5G preferred
+
+If you need any further assistance while traveling or have any other questions, feel free to reach out. Have a great trip!
+[063] USER: ###STOP###
