@@ -2,6 +2,37 @@
 
 Rebuilt after every cluster job with `./run.sh score && ./run.sh export && ./run.sh cross_table && ./run.sh analyze`.
 
+## Analysis audits
+
+[Deeper execution time/cost accounting](cost_drivers/README.md): prompt/completion savings, checker-outcome strata, repeated-read composition and receiver-specific token/time reductions on one common 1,224-pair cohort. Includes a title-free four-panel slide figure.
+
+New December 9: [direct format and timing analysis](format_timing/README.md)—1,255 matched format pairs, 196 complete conversation–receiver timing groups, and 195 groups with full-history controls. Includes title-free figures and direct format × timing interaction intervals.
+
+Full-history baseline drop-off: [318-run diagnostic and recommended controls](full_history_diagnostic/README.md).
+
+Title-free slide figures for full history, written handoffs, cross-model outcomes, time/cost, paired ablation transitions, section heatmaps and before/after cases (plus interval-chart backups): [presentation package](presentation/README.md). These use automatic checker comparisons and distinct matched cohorts; they do not replace the human baseline audit.
+
+Start with the [consolidated analysis and three paper-ready figures](analysis/README.md): baseline completion/compliance, paired resource costs, and diagnostic U behavior. PDF/SVG exports, PNG previews, plot-data CSVs and a source-hash manifest are included.
+
+The experiment tables below contain automatic diagnostics. Use the separate audits to assess their validity before interpreting success or silent-failure effects.
+
+| Audit | Current coverage | Results |
+|---|---|---|
+| E: baseline/checker validity | 69 baseline decisions reviewed by Andrew; task completion and substantive/procedural compliance separated | [Checker audit](checker_audit/README.md) |
+| A: extracted facts and F/U labels | 425 sampled facts, with proposed corrections and unverified recovery paths retained | [Fact audit](fact_audit/README.md) |
+| D: edit validity | 120 sampled edits directly assessed; clean, retained-target, collateral-change and unclear cases separated | [Edit audit](edit_audit/README.md) |
+| F: execution outcomes | 120 sampled runs have case-specific trace assessments; unresolved dimensions remain explicit and these are not new human adjudications | [Outcome audit](outcome_audit/README.md) |
+| Executed-pair/resource audit | All seed-311 single edits matched to exact note/struct comparators; exported handoffs, recorded configuration and D/F coverage checked | [Paired audit](paired_audit/README.md) |
+| Targeted paired outcomes | Eight exact pairs inspected; comparator failures, retained choices, live-customer repairs and inactive targets separated | [Paired outcome cohort](paired_outcomes/README.md) |
+| U input and diagnostic expansion | All 25 proposed-clean U groups screened across receivers; ten diagnostic Qwen3.6 pairs assessed with baseline, target and overall outcomes separated | [Expanded U analysis](paired_outcomes/u_diagnostic_results.md) |
+| U receiver expansion | All 39 diagnostic U pairs across four receivers / eight task clusters assessed; live repair, original-target mismatch and comparator eligibility separated | [All-receiver U analysis](paired_outcomes/u_multireceiver_results.md) |
+
+F was sampled partly using automatic silent-failure flags. Its counts are descriptive, not population rates. Successful full-context E runs do not automatically validate the corresponding unablated note/struct handoffs. The paired audit retains edit-validity/outcome uncertainty and supplies task-clustered resource contrasts; it does not turn checker passes into validated success effects.
+
+The targeted outcome cohort is provisional and purposively selected. It also finds that D0067 removes preference wording while retaining the explicit chosen-variant ID; keep this operational limitation alongside its original D candidate label. A candidate edit is not proof that the omitted information has lost all influence on the intended action.
+
+The expanded U screen finds six edit groups where the omitted intent is still in the separately supplied latest customer message. These cover 24 matched executions in the reviewed D subset, not a population estimate over all U runs. The diagnostic outcome expansion keeps failed comparators and live-request changes visible; an overall policy failure is not automatically an executed violation of the omitted constraint.
+
 | file | one row per | use |
 |---|---|---|
 | `runs.csv` | Agent-B run | every result, filter by any column |
