@@ -64,3 +64,7 @@ writes the checker audit to `agreement.json`: how often tau2's reward agrees wit
 Each job folder is self-contained (`files/` holds every transcript it refers to). To send a job to an annotator,
 zip the folder, e.g. `cd data/annotation && zip -r E_full_baseline_check.zip E_full_baseline_check`.
 Return the filled sheet by putting it back in the same folder.
+
+### Revised E rubric
+
+Job E now records goal_reached, substantive_violation, and procedural_violation separately. human_success means goal completion without substantive violations; procedural-only defects remain separately reportable. Fully compliant success additionally requires no procedural violation. Identity/security and consent/payment requirements remain substantive. See E_full_baseline_check/GUIDE.md. Prior labels require explicit review under this definition; none are automatically converted. Job F retains its existing all-policy violation definition and must not be pooled with revised E success without harmonizing endpoints.
