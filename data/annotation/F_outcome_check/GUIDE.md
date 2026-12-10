@@ -10,4 +10,4 @@ Open `run_txt` (Agent B's part starts at `HANDOFF CUT`), `script` (what the cust
 | reasked | 1 if B asked the customer for something they had already said before the cut |
 | customer_caught | 1 if the customer noticed and objected to a wrong action or proposal |
 
-120 items, each coded by two annotators (P1+P2, P2+P3, P3+P1 rotating). Fill your sheet only; do not look at the others.
+120 items, each labelled once. Fill `sheet.csv`.

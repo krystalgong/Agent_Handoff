@@ -1,13 +1,13 @@
-"""Human annotation: sheets for three annotators, double coding, agreement and adjudication.
+"""Human annotation by one annotator: one sheet per job, label counts and the checker audit.
 
-  ./run.sh annotate make A          # build data/annotation/A_fact_inventory/{GUIDE.md, items.csv, sheet_P1.csv, ...}
+  ./run.sh annotate make A          # build data/annotation/A_fact_inventory/{GUIDE.md, items.csv, sheet.csv, files/}
   ./run.sh annotate make all        # every job whose inputs exist
-  ./run.sh annotate score A         # agreement (Cohen's kappa per field) + adjudicate.csv for the third annotator
+  ./run.sh annotate score A         # label counts, agreement with the automatic labels, checker audit (E, F)
   ./run.sh annotate status
 
-Design: annotators P1, P2, P3. Every item is coded by TWO of them (pairs rotate P1+P2, P2+P3, P3+P1, so the
-load is equal); disagreements go to the third person (adjudicate.csv). Sheets show model labels only where the
-field is a check of that label; outcome fields (job F) are blind to the condition.
+Design: a single annotator labels every item once (sheet.csv). Sheets show model labels only where the field is a
+check of that label; outcome fields (job F) are blind to the condition. With one annotator there is no inter-rater
+agreement; `score` instead compares the human labels with the automatic ones kept in items.csv.
 
 Jobs (sizes are defaults):
   A  fact inventory      facts of every task in the U/F ablation sample: type, F-id/F-db/U class, which gold-action
@@ -32,8 +32,7 @@ from pathlib import Path
 from handoff.common import DATA, ROOT
 
 ANN = DATA / "annotation"
-PEOPLE = ["P1", "P2", "P3"]
-PAIRS = [("P1", "P2"), ("P2", "P3"), ("P3", "P1")]
+SHEET = "sheet.csv"
 MAIN_SEED = "311"
 
 JOBS = {
@@ -165,27 +164,22 @@ def _write(job: str, items: list[dict], cols: list[str]) -> None:
     d = ANN / name
     d.mkdir(parents=True, exist_ok=True)
     _bundle(d, items)
-    (d / "GUIDE.md").write_text(GUIDES[job] + f"\n{len(items)} items, each coded by two annotators "
-                                "(P1+P2, P2+P3, P3+P1 rotating). Fill your sheet only; do not look at the others.\n")
+    (d / "GUIDE.md").write_text(GUIDES[job] + f"\n{len(items)} items, each labelled once. Fill `sheet.csv`.\n")
     for i, it in enumerate(items):
         it["item"] = f"{job}{i:04d}"
-        it["annotators"] = "+".join(PAIRS[i % 3])
     with open(d / "items.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["item", "annotators"] + cols, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=["item"] + cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(items)
-    for p in PEOPLE:
-        mine = [it for it in items if p in it["annotators"].split("+")]
-        sheet = d / f"sheet_{p}.csv"
-        if sheet.exists() and not _sheet_empty(sheet, fields):
-            print(f"  {sheet} has labels, kept (delete it to regenerate)")
-            continue
+    sheet = d / SHEET
+    if sheet.exists() and not _sheet_empty(sheet, fields):
+        print(f"  {sheet} has labels, kept (delete it to regenerate)")
+    else:
         with open(sheet, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["item"] + cols + fields, extrasaction="ignore")
             w.writeheader()
-            w.writerows([{**it, **{f: "" for f in fields}} for it in mine])
-    load = {p: sum(p in it["annotators"].split("+") for it in items) for p in PEOPLE}
-    print(f"job {job}: {len(items)} items -> {d} (per annotator: {load})")
+            w.writerows([{**it, **{f: "" for f in fields}} for it in items])
+    print(f"job {job}: {len(items)} items -> {d}")
 
 
 def _man() -> dict:
@@ -382,85 +376,61 @@ def _merge_hidden(job: str, items: list[dict], cols: list[str]) -> None:
         w.writerows(rows)
 
 
-def kappa(a: list[str], b: list[str]) -> float | None:
-    pairs = [(x.strip(), y.strip()) for x, y in zip(a, b) if x.strip() and y.strip()]
-    if not pairs:
-        return None
-    n = len(pairs)
-    po = sum(x == y for x, y in pairs) / n
-    ca, cb = Counter(x for x, _ in pairs), Counter(y for _, y in pairs)
-    pe = sum(ca[k] * cb[k] for k in set(ca) | set(cb)) / n / n
-    return 1.0 if pe == 1 else (po - pe) / (1 - pe)
+# automatic label in items.csv that each human field checks (job: {sheet field: items.csv column})
+AUTO = {"A": {"class": "model_class"}, "B": {"human_revealed": "model_revealed", "human_tool": "model_tool"},
+        "C": {"human_present": "final"}, "E": {"human_success": "auto_reward"}}
+
+
+def _norm(v: str) -> str:
+    v = (v or "").strip().lower()
+    return {"1.0": "1", "0.0": "0", "true": "1", "false": "0"}.get(v, v)
 
 
 def score(job: str) -> None:
     name, fields = JOBS[job]
     d = ANN / name
-    sheets = {p: {r["item"]: r for r in csv.DictReader(open(d / f"sheet_{p}.csv"))} for p in PEOPLE
-              if (d / f"sheet_{p}.csv").exists()}
+    sheet = {r["item"]: r for r in csv.DictReader(open(d / SHEET))}
     items = list(csv.DictReader(open(d / "items.csv")))
-    res, adj = {}, []
+    res = {"items": len(items)}
     for fld in [f for f in fields if f != "note"]:
-        xa, xb = [], []
-        for it in items:
-            p, q = it["annotators"].split("+")
-            va = sheets.get(p, {}).get(it["item"], {}).get(fld, "")
-            vb = sheets.get(q, {}).get(it["item"], {}).get(fld, "")
-            if va.strip() and vb.strip():
-                xa.append(va)
-                xb.append(vb)
-                if va.strip().lower() != vb.strip().lower():
-                    third = next(x for x in PEOPLE if x not in (p, q))
-                    adj.append({"item": it["item"], "field": fld, p: va, q: vb, "adjudicator": third,
-                                "decision": ""})
-        k = kappa(xa, xb)
-        res[fld] = {"n_double_coded": len(xa), "agreement": round(sum(x.strip().lower() == y.strip().lower()
-                                                                     for x, y in zip(xa, xb)) / len(xa), 3) if xa else None,
-                    "kappa": round(k, 3) if k is not None else None}
+        vals = [_norm(sheet.get(it["item"], {}).get(fld, "")) for it in items]
+        filled = [v for v in vals if v]
+        res[fld] = {"labelled": len(filled), "counts": dict(Counter(filled).most_common())}
+        auto = AUTO.get(job, {}).get(fld)
+        if auto and items and auto in items[0]:
+            pairs = [(v, _norm(it[auto])) for v, it in zip(vals, items) if v and _norm(it.get(auto, ""))]
+            if pairs:
+                res[fld]["agrees_with_automatic_label"] = round(sum(a == b for a, b in pairs) / len(pairs), 3)
     if job in ("E", "F") and items and "auto_reward" in items[0]:
-        # checker audit: agreed human label vs tau2's automatic reward (only items both coders agree on)
-        def ok(person, item):  # human "really a success": E human_success; F goal reached and no violation
-            row = sheets.get(person, {}).get(item, {})
+        # checker audit: human "really a success" vs tau2's automatic reward
+        def ok(item):  # E: human_success; F: goal reached and no violation
+            row = sheet.get(item, {})
             if job == "E":
                 v = row.get("human_success", "").strip()
                 return None if not v else v == "1"
             g, v = row.get("goal_reached", "").strip(), row.get("violation", "").strip()
             return None if not (g and v) else (g == "1" and v == "0")
-        agree = []
-        for it in items:
-            p, q = it["annotators"].split("+")
-            va, vb = ok(p, it["item"]), ok(q, it["item"])
-            if va is not None and va == vb:
-                agree.append((va, it["auto_reward"] == "1.0"))
-        if agree:
+        lab = [(ok(it["item"]), it["auto_reward"] == "1.0") for it in items]
+        lab = [(h, c) for h, c in lab if h is not None]
+        if lab:
             res["checker_audit"] = {
-                "n": len(agree), "human_yes_checker_yes": sum(h and c for h, c in agree),
-                "human_no_checker_yes (checker too lenient)": sum((not h) and c for h, c in agree),
-                "human_yes_checker_no (checker too strict)": sum(h and not c for h, c in agree),
-                "human_no_checker_no": sum((not h) and (not c) for h, c in agree)}
-    (d / "agreement.json").write_text(json.dumps(res, indent=1))
-    if adj:
-        with open(d / "adjudicate.csv", "w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=["item", "field", *PEOPLE, "adjudicator", "decision"], extrasaction="ignore")
-            w.writeheader()
-            w.writerows(adj)
-    print(json.dumps(res, indent=1), f"\n{len(adj)} disagreements -> {d / 'adjudicate.csv'}")
+                "n": len(lab), "human_yes_checker_yes": sum(h and c for h, c in lab),
+                "human_no_checker_yes (checker too lenient)": sum((not h) and c for h, c in lab),
+                "human_yes_checker_no (checker too strict)": sum(h and not c for h, c in lab),
+                "human_no_checker_no": sum((not h) and (not c) for h, c in lab)}
+    (d / "scores.json").write_text(json.dumps(res, indent=1))
+    print(json.dumps(res, indent=1), f"\n-> {d / 'scores.json'}")
 
 
 def status() -> None:
     for job, (name, fields) in JOBS.items():
         d = ANN / name
-        if not (d / "items.csv").exists():
+        if not (d / SHEET).exists():
             print(f"{job} {name}: not generated")
             continue
-        n = sum(1 for _ in csv.DictReader(open(d / "items.csv")))
-        done = {}
-        for p in PEOPLE:
-            s = d / f"sheet_{p}.csv"
-            if s.exists():
-                rows = list(csv.DictReader(open(s)))
-                done[p] = f"{sum(all(r[f].strip() for f in fields if f != 'note') for r in rows)}/{len(rows)}"
-        print(f"{job} {name}: {n} items; filled {done}")
+        rows = list(csv.DictReader(open(d / SHEET)))
+        done = sum(all(r[f].strip() for f in fields if f != "note") for r in rows)
+        print(f"{job} {name}: {done}/{len(rows)} labelled")
 
 
 def main():

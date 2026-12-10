@@ -10,4 +10,4 @@ Open `transcript` and read ONLY the part ABOVE the `HANDOFF CUT` line.
 
 Identifiers count only if the customer typed them. About 30 seconds per row.
 
-200 items, each coded by two annotators (P1+P2, P2+P3, P3+P1 rotating). Fill your sheet only; do not look at the others.
+200 items, each labelled once. Fill `sheet.csv`.

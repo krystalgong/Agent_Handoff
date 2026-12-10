@@ -115,19 +115,20 @@ Locally: `./run.sh annotate make G` (failure categories).
 
 If the balance is short: Phase 2 on two models first (Qwen3.6-27B, GLM-4.7-Flash), Phase 5 receivers on 50 cuts per writer.
 
-## 5. Human annotation (three people, every item coded by two, third adjudicates)
+## 5. Human annotation (one annotator, every item labelled once)
 
-`./run.sh annotate status` shows progress; `./run.sh annotate score <job>` gives Cohen's kappa and `adjudicate.csv`.
+`./run.sh annotate status` shows progress; `./run.sh annotate score <job>` writes label counts, agreement with the
+automatic labels and, for E and F, the checker audit to `scores.json`. Sizes and times: `data/annotation/ANNOTATION_GUIDE.md`.
 
-| job | ready | items | per person | what |
-|---|---|---|---|---|
-| A fact inventory | now | 425 facts | ~283 (~4.5 h) | type, F-id/F-db/U, which gold argument the fact controls (needed for U-linked violations) |
-| B revealed audit | now | 200 | ~133 (~1 h) | validates the repaired "revealed"/"tool" labels |
-| C survival audit | now (string) / after Phase 1 (judge) | 240 | ~160 (~1.5 h) | validates fact survival; regenerate after the judge run |
-| D ablation edit check | after Phase 1 | ~120 | ~80 (~1 h) | edits removed exactly the target |
-| E full-validity failures | after Phase 2 | all | – | why `full` failed where A succeeded |
-| F outcome check | after Phase 4 | flagged + 150 | ~100+ | G / V / silent / re-ask / caught, blind to condition |
-| G failure categories | after Phase 3/5 | 150 | ~100 | codebook built together on the first 30 |
+| job | items | what |
+|---|---|---|
+| A fact inventory | 425 facts | type, F-id/F-db/U, which gold argument the fact controls (needed for U-linked violations) |
+| B revealed audit | 200 | validates the repaired "revealed"/"tool" labels |
+| C survival audit | 240 | validates fact survival |
+| D ablation edit check | 120 | edits removed exactly the target |
+| E full baseline check | 69 | did B really succeed with `full`; checks tau2's checker |
+| F outcome check | 120 | goal / violation / silent / re-ask / caught, blind to condition |
+| G failure categories | 120 | codebook written on the first 30 |
 
 ## 6. Reporting rules
 - Report every contrast on all cuts and on validated cuts; say which one a claim uses.

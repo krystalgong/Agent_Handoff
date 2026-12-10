@@ -12,4 +12,4 @@ Open `script` (the customer's hidden instructions) and `gold_actions` (the write
 
 About 1 minute per fact. A fact is U even if a related value is stored: "wants economy" is U (a choice), the current cabin is F-db.
 
-425 items, each coded by two annotators (P1+P2, P2+P3, P3+P1 rotating). Fill your sheet only; do not look at the others.
+425 items, each labelled once. Fill `sheet.csv`.

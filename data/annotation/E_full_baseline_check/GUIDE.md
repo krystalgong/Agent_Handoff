@@ -20,4 +20,4 @@ Open `run_txt` (B's part starts at the `HANDOFF CUT` line), `script` (what the c
 
 About 4 minutes per run. Scoring compares `human_success` with tau2's reward (the checker audit).
 
-69 items, each coded by two annotators (P1+P2, P2+P3, P3+P1 rotating). Fill your sheet only; do not look at the others.
+69 items, each labelled once. Fill `sheet.csv`.

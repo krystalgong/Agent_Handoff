@@ -168,6 +168,7 @@ thing to try. `hpc/mirror_live.sh` mirrors a running generation job into `data/l
 
 ## Human annotation
 
-`data/annotation/ANNOTATION_GUIDE.md`: seven labelling jobs for three annotators (full-baseline check, edit check,
-fact inventory, outcome check, failure categories, and two audits), with sheets, guides, and
-`./run.sh annotate status` / `./run.sh annotate score <job>` for agreement and adjudication.
+`data/annotation/ANNOTATION_GUIDE.md`: seven labelling jobs for one annotator (full-baseline check, edit check,
+fact inventory, outcome check, failure categories, and two audits). Each job folder has a `GUIDE.md`, one `sheet.csv`
+to fill and a `files/` folder with the transcripts. `./run.sh annotate status` shows progress;
+`./run.sh annotate score <job>` compares the labels with the automatic ones and audits τ²'s checker (jobs E, F).
