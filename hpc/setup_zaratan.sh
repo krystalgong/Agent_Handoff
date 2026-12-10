@@ -5,7 +5,7 @@
 # Lessons carried over from the Oct-2026 run (~/Desktop/CMSC848N_Project/agent-handoff-848n/hpc):
 #  * vLLM's separate engine-core process could hang at spawn on the H100 nodes ->
 #    we set VLLM_ENABLE_V1_MULTIPROCESSING=0 in the job (in-process engine) instead of pinning 0.8.5,
-#    because Qwen3.6 / gpt-oss need a recent vLLM.  If it still hangs, see hpc/README.md "fallback".
+#    because Qwen3.6 / gpt-oss need a recent vLLM.  If it still hangs, see README.md "Running on Zaratan".
 #  * llguidance has no RHEL8 wheel -> --only-binary llguidance
 #  * BeeGFS stalls safetensors reads -> jobs copy weights to $SLURM_TMPDIR first
 set -euo pipefail
@@ -16,7 +16,7 @@ mkdir -p $BASE/logs
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH=$HOME/.local/bin:$PATH
 
-# 1) tau2 harness env (repo must already be rsynced to $REPO, see hpc/README.md)
+# 1) tau2 harness env (repo must already be rsynced to $REPO, see README.md)
 cd $REPO/external/tau2-bench && uv sync
 
 # 2) vLLM serving env

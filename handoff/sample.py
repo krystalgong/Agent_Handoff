@@ -1,4 +1,4 @@
-"""Fixed, reproducible cut samples for the Stage-2 experiments -> data/samples/<name>.csv (+ .md description).
+"""Fixed, reproducible cut samples for the experiments -> data/samples/<name>.csv (+ .md description).
 
   ./run.sh sample            # writes every sample below (seeded; re-running gives identical files)
 

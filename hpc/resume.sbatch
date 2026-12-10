@@ -8,7 +8,7 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=/scratch/zt1/project/cmsc848n/user/%u/handoff-v2/logs/%x-%j.out
 #
-# Stage 2 ablation runs: Agent B (GPUs 0..b-1) + user simulator/judge gpt-oss-120b (next GPU), then
+# Ablation runs: Agent B (GPUs 0..b-1) + user simulator/judge gpt-oss-120b (next GPU), then
 # handoff/resume.py with RESUME_ARGS. Outputs are skipped if present, so a resubmitted job continues.
 #   sbatch --export=ALL,B_MODEL=qwen3.6-27b,RESUME_ARGS="--a-model qwen3.6-27b --set main --conditions all" hpc/resume.sbatch
 #   sbatch --gres=gpu:h100:3 --export=ALL,B_MODEL=qwen3.5-122b-a10b,RESUME_ARGS="--set main --conditions full note struct" hpc/resume.sbatch

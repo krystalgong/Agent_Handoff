@@ -8,7 +8,7 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=/scratch/zt1/project/cmsc848n/user/%u/handoff-v2/logs/%x-%j.out
 #
-# Generic Stage-2 job: serve the models in MODELS (space-separated keys from configs/models.yaml, GPUs assigned in
+# Generic job: serve the models in MODELS (space-separated keys from configs/models.yaml, GPUs assigned in
 # order; request enough GPUs with --gres) and run CMD (a ./run.sh command line) in the repo. Resumable: every
 # pipeline step skips outputs that already exist, so resubmitting the same command continues it.
 #   sbatch --export=ALL,MODELS=gpt-oss-120b,CMD="fact_survival --judge gpt-oss-120b" hpc/llm.sbatch

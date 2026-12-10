@@ -4,7 +4,7 @@ Root cause found in Zaratan job 24246735: gpt-oss-120b (the customer simulator, 
 emits a bare "###STOP###" although its own reasoning says it is answering the agent ("So say all three",
 "just confirm", "We need to confirm"). 21 of 30 bare stops in the first cluster runs had reasoning that intended
 to confirm or answer. The conversation then ends before the agent can act. This hits Agent A and Agent B alike
-(Stage 1: ~16-20% of A's airline/retail failures end with a confirmation followed by a stop).
+(data generation: ~16-20% of A's airline/retail failures end with a confirmation followed by a stop).
 
 With the check on: if the customer's ENTIRE reply is "###STOP###" AND the agent's message it answers asks a
 question (contains "?" or a confirmation request), the simulator is called once more, at temperature 0, with this

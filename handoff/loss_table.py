@@ -1,4 +1,4 @@
-"""Which ablation causes which kind of information loss? -> reports/stage2/LOSS.md and reports/stage2/loss.csv
+"""Which ablation causes which kind of information loss? -> reports/LOSS.md and reports/loss.csv
 
   ./run.sh score && ./run.sh loss_table [--seed 311]
 
@@ -41,7 +41,7 @@ from pathlib import Path
 from handoff.analyze import boot_ci
 from handoff.common import DATA, ROOT
 
-OUT = ROOT / "reports" / "stage2"
+OUT = ROOT / "reports"
 SINGLE = [("note-U", "note"), ("note-F", "note"), ("note-placebo", "note"), ("note+U", "note"),
           ("struct-U", "struct"), ("struct-F", "struct"), ("struct-placebo", "struct")]
 SECTION = [("struct-C", "struct"), ("struct-T", "struct"), ("struct-P", "struct")]

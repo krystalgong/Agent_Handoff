@@ -8,7 +8,7 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=/scratch/zt1/project/cmsc848n/user/%u/handoff-v2/logs/%x-%j.out
 #
-# Stage A on one GPU node, OPEN WEIGHTS ONLY:
+# Data generation on one GPU node, OPEN WEIGHTS ONLY:
 #   GPUs [0..a-1]   agent model          (a = models.yaml `gpus`, tensor-parallel if > 1)
 #   next GPU(s)     user simulator + judge (gpt-oss-120b by default)
 # Billing (Zaratan TRESBillingWeights): H100 144 SU/GPU-h, CPU 6 SU/core-h, mem 1.125 SU/GB-h

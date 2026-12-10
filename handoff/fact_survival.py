@@ -1,7 +1,7 @@
 """Fact survival: which labelled facts reach Agent B in each written handoff ("which items do real summarizers drop?").
 
   ./run.sh fact_survival                              # string level, no LLM: facts with a concrete value
-  ./run.sh fact_survival --judge gpt-oss-120b         # + LLM judge for every fact (cluster; same judge as Stage 1)
+  ./run.sh fact_survival --judge gpt-oss-120b         # + LLM judge for every fact (cluster; same judge as data generation)
   ./run.sh fact_survival --summary                    # tables only -> data/facts/SURVIVAL.md
 
 Population: every usable cut x handoff condition in {note, struct}; facts the customer revealed before the cut

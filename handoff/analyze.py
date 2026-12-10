@@ -1,8 +1,8 @@
-"""Stage-2 analysis: validity of the full handoff, paired condition contrasts, U/F hypotheses -> reports/stage2/.
+"""Analysis: validity of the full handoff, paired condition contrasts, U/F hypotheses -> reports/.
 
-  ./run.sh score && ./run.sh analyze            # data/resume/scored.csv -> reports/stage2/RESULTS.md (+ csv tables)
+  ./run.sh score && ./run.sh analyze            # data/resume/scored.csv -> reports/RESULTS.md (+ csv tables)
 
-Statistics (docs/STAGE2_PLAN.md):
+Statistics (docs/RUNBOOK.md):
   * Every contrast is PAIRED: two conditions on the same (cut, B model, seed).
   * Uncertainty: percentile bootstrap over TASKS (domain, task_id), 2,000 resamples. Cuts of one task share the
     customer script and the gold solution, so cuts are not independent; tasks are the clustering unit.
@@ -22,7 +22,7 @@ from pathlib import Path
 
 from handoff.common import DATA, ROOT
 
-REPORT = ROOT / "reports" / "stage2"
+REPORT = ROOT / "reports"
 B_REPS = 2000
 
 
@@ -263,7 +263,7 @@ def main():
     present += sorted({r["condition"] for r in rows if "@" in r["condition"]})  # Exp 2 cross-writer handoffs
     val = validated_cuts(rows)
     on_val = lambda r: (r["cut_id"], r["agent_b"]) in val  # noqa: E731
-    L = [f"# Stage-2 results ({len(rows)} runs, {len({r['cut_id'] for r in rows})} cuts, "
+    L = [f"# Results ({len(rows)} runs, {len({r['cut_id'] for r in rows})} cuts, "
          f"{len({r['cluster'] for r in rows})} tasks, B models: {', '.join(sorted({r['agent_b'] for r in rows}))})", "",
          f"Validated cuts (`full` succeeds in >= 2/3 repeats): {len(val)}.", ""]
     L += validity_section(rows, a.margin)

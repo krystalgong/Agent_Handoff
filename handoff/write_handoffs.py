@@ -1,6 +1,6 @@
-"""Stage 2 inputs: the handoff Agent B receives under each ablation condition, one file per cut.
+"""Handoff inputs: the handoff Agent B receives under each ablation condition, one file per cut.
 
-Conditions (docs/ABLATION_DESIGN.md §2):
+Conditions (docs/DESIGN.md §2):
   none       ""                                            no handoff (lower bound)
   full       None -> B gets the native prefix messages     upper bound, identical to what A saw
   dialogue   customer/agent text only, tool calls removed  deterministic

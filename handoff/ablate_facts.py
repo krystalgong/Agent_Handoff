@@ -19,7 +19,7 @@ Every LLM edit is verified, else rejected (re-sampled up to 3 times, then the co
   (3) the edit only deletes: <= 5 words added, removed words <= max(40, 3 x the fact's length).
 `struct` edits are done on struct_json items (drop items that only carry the target; rewrite an item that carries
 the target and something else), then rendered with the same renderer as `struct`.
-Hypotheses (pre-registered in docs/STAGE2_PLAN.md): H1 note-U raises violations vs note-placebo; H2 note-F raises reads,
+Hypotheses (pre-registered in docs/RUNBOOK.md): H1 note-U raises violations vs note-placebo; H2 note-F raises reads,
 not violations; H3 real notes drop U more often than F (fact_survival).
 """
 

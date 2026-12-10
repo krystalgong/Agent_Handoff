@@ -1,4 +1,4 @@
-"""Stage A: run full Agent-A ↔ user-simulator conversations with the stock tau2 CLI.
+"""Data generation: run full Agent-A ↔ user-simulator conversations with the stock tau2 CLI.
 
 Open-weights only: agent, user simulator AND evaluation judges are open models
 (served by vLLM on Zaratan, or Ollama locally). See handoff/tau2_launch.py.

@@ -1,4 +1,4 @@
-"""Cross-model tables: Agent-A writer x Agent-B receiver, for every handoff condition -> reports/stage2/CROSS.md
+"""Cross-model tables: Agent-A writer x Agent-B receiver, for every handoff condition -> reports/CROSS.md
 
   ./run.sh score && ./run.sh cross_table [--seed 311] [--sample cross]
 
@@ -27,7 +27,7 @@ MODELS = ["qwen3.5-122b-a10b", "qwen3.6-27b", "glm-4.7-flash", "gpt-oss-20b"]
 SHORT = {"qwen3.5-122b-a10b": "Qwen3.5-122B", "qwen3.6-27b": "Qwen3.6-27B", "glm-4.7-flash": "GLM-4.7-Flash",
          "gpt-oss-20b": "gpt-oss-20b"}
 CONDS = ["none", "full", "transcript", "dialogue", "note", "struct", "struct-C", "struct-T", "struct-P"]
-OUT = ROOT / "reports" / "stage2" / "CROSS.md"
+OUT = ROOT / "reports" / "CROSS.md"
 
 
 def _f(x):

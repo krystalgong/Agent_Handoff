@@ -1,4 +1,4 @@
-"""Clear result tables for reading and for the paper -> reports/stage2/runs.csv and reports/stage2/summary.csv
+"""Clear result tables for reading and for the paper -> reports/runs.csv and reports/summary.csv
 
   ./run.sh score && ./run.sh export          # rebuild both after every job
 
@@ -18,7 +18,7 @@ from collections import defaultdict
 from handoff.analyze import boot_ci
 from handoff.common import DATA, ROOT
 
-OUT = ROOT / "reports" / "stage2"
+OUT = ROOT / "reports"
 DESCRIBE = {
     "none": "no handoff (lower bound)",
     "full": "Agent A's exact message history (upper bound)",

@@ -8,7 +8,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=/scratch/zt1/project/cmsc848n/user/%u/handoff-v2/logs/%x-%j.out
 #
-# Stage 2 inputs: Agent A's own model writes the `note` and `struct` handoffs for every usable cut it produced
+# Handoff inputs: Agent A's own model writes the `note` and `struct` handoffs for every usable cut it produced
 # (handoff/write_handoffs.py). One job per writer model; GPUs = models.yaml `gpus` (122B needs 2).
 #   sbatch --export=ALL,WRITER=qwen3.6-27b hpc/handoffs.sbatch
 #   sbatch --gres=gpu:h100:2 --export=ALL,WRITER=qwen3.5-122b-a10b hpc/handoffs.sbatch

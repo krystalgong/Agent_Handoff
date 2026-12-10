@@ -1,4 +1,4 @@
-"""Stage 2 runner: resume a cut with Agent B under one handoff condition and score it with tau2.
+"""Agent-B runner: resume a cut with Agent B under one handoff condition and score it with tau2.
 
   ./run.sh resume --b-model qwen3.6-27b --set main --conditions all
   ./run.sh resume --b-model qwen3.6-27b --a-model qwen3.6-27b --set main --limit 20 --conditions full note
@@ -10,7 +10,7 @@ Cut sets (from data/manifest.csv):
   usable   usable                                                                               2,703
 Handoffs come from data/handoffs/ (handoff/write_handoffs.py). Each run: tau2 replays the prefix into the
 environment and the user simulator, B (handoff/agent_b.py) continues, tau2 evaluates the final state with the
-open judge (same as Stage 1). Output (skipped if it exists, so jobs resume):
+open judge (same as data generation). Output (skipped if it exists, so jobs resume):
   data/resume/<domain>/<A>__to__<B>/<condition>/<cut>.json     {"meta": ..., "simulation": tau2 SimulationRun}
   data/resume/<domain>/<A>__to__<B>/<condition>/<cut>.txt      readable transcript, cut marked
   data/resume/results.csv                                      one row per run (rebuilt with --table)
@@ -34,7 +34,7 @@ from handoff.common import CONFIGS, DATA, ROOT, load_yaml, render_transcript, wr
 from handoff.write_handoffs import ALL_CONDITIONS, HANDOFFS, SECTIONS, out_path
 
 RESUME = DATA / "resume"
-BASE_SEED = 300  # files of this seed carry no suffix (Stage-2 smoke-test names); any other seed adds __s<seed>
+BASE_SEED = 300  # files of this seed carry no suffix (smoke-test names); any other seed adds __s<seed>
 SAMPLES = DATA / "samples"
 ABLATIONS = DATA / "ablations"  # fact-level ablated handoffs (handoff/ablate_facts.py), same relative layout
 
@@ -91,7 +91,7 @@ def run_dir(row: dict, b_model: str, condition: str) -> Path:
 
 
 def run_file(row: dict, b_model: str, condition: str, seed: int, base_seed: int = BASE_SEED) -> Path:
-    """Repeats with another seed get a suffix, so the first repeat keeps the Stage-2 smoke-test file names."""
+    """Repeats with another seed get a suffix, so the first repeat keeps the smoke-test file names."""
     name = Path(row["file"]).stem + ("" if seed == base_seed else f"__s{seed}") + ".json"
     return run_dir(row, b_model, condition) / name
 
